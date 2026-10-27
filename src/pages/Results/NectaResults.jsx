@@ -16,7 +16,7 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      // Tunavuta data zote kisha kuchuja kwa code ili kuepuka matatizo ya herufi
+      // Tunavuta data zote kisha kuchuja kwa code
       const { data } = await supabase.from('results_necta').select('year, exam_type');
 
       if (data) {
