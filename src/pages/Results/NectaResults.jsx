@@ -16,9 +16,8 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      // Tunavuta miaka yote iliyopo kwa ajili ya mtihani huu (bila kuweka .eq('exam_type'))
-      // Kisha tunachuja kwa code ili kuepuka matatizo ya herufi kubwa/ndogo
-      const { data, error } = await supabase.from('results_necta').select('year, exam_type');
+      // Tunavuta data zote kisha kuchuja kwa code ili kuepuka matatizo ya herufi
+      const { data } = await supabase.from('results_necta').select('year, exam_type');
 
       if (data) {
         const filteredData = data.filter(item => 
@@ -45,7 +44,7 @@ function NectaResults() {
 
     let query = supabase.from('results_necta').select('id')
       .eq('year', year)
-      .ilike('exam_type', examType); // Tunatumia ilike kuepuka matatizo ya herufi
+      .ilike('exam_type', examType);
 
     if (searchType === 'number') {
       if (!examNumber) {
