@@ -29,6 +29,17 @@ function ViewResults() {
         const year = examInfo.substring(0, 4);
         const type = examInfo.substring(4).toUpperCase();
 
+        // Vuta takwimu za shule
+        const { data: centre, error: centreErr } = await supabase.from('exam_centres')
+          .select('*')
+          .eq('school_number', 'S3375')
+          .eq('year', year)
+          .single();
+          
+        if (centreErr) console.log("Centre Error:", centreErr);
+        if (centre) setCentreData(centre);
+
+        // Vuta wanafunzi
         query = supabase.from('results_necta').select('*')
           .eq('year', year)
           .ilike('exam_type', type)
@@ -37,14 +48,6 @@ function ViewResults() {
         if (examNumber && searchType === 'number') {
           query = query.eq('exam_number', examNumber);
         }
-
-        const { data: centre } = await supabase.from('exam_centres')
-          .select('*')
-          .eq('school_number', 'S3375')
-          .eq('year', year)
-          .single();
-          
-        if (centre) setCentreData(centre);
 
       } else {
         const parts = examInfo.split('-'); 
@@ -68,7 +71,8 @@ function ViewResults() {
         }
       }
 
-      const { data } = await query;
+      const { data, error } = await query;
+      if (error) console.log("Query Error:", error);
       if (data) setResults(data);
       setLoading(false);
     };

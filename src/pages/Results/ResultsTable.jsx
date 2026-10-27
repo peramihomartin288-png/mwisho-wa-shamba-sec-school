@@ -16,7 +16,7 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
   return (
     <div className="results-table-wrapper">
       
-      {/* OVERALL PERFORMANCE */}
+      {/* OVERALL PERFORMANCE - Tunaionyesha kama category ni NECTA na centreData ipo */}
       {showSummary && category === 'NECTA' && centreData && (
         <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
           <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
