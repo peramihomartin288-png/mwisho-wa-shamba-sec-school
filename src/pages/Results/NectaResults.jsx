@@ -15,15 +15,25 @@ function NectaResults() {
 
   useEffect(() => {
     const fetchYears = async () => {
-      setYear('');
-      const { data } = await supabase.from('results_necta').select('year, exam_type');
+      // Tunavuta data zote kwanza
+      const { data, error } = await supabase.from('results_necta').select('year, exam_type');
+      
+      if (error) {
+        console.log("Kosa la Supabase:", error.message);
+        return;
+      }
+
       if (data) {
         const filteredData = data.filter(item => 
           item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
         );
+        
         const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
-        if (years.length > 0) setYear(years[0]);
+        
+        if (years.length > 0) {
+          setYear(years[0]);
+        }
       }
     };
     fetchYears();
@@ -32,10 +42,10 @@ function NectaResults() {
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!year) return;
+
     setLoading(true);
     setErrorMsg('');
 
-    // Badilisha 'id' kuwa '*' ili isome columns zote
     let query = supabase.from('results_necta').select('*')
       .eq('year', year)
       .ilike('exam_type', examType);
