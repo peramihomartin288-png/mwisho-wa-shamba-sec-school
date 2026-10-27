@@ -4,6 +4,15 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
 
   const showSummary = searchType === 'list';
 
+  // 1. Hesabu za Muhtasari (Division Summary) kutoka kwa wanafunzi waliopo
+  const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
+  
+  results.forEach(r => {
+    const sex = r.sex && r.sex.toUpperCase() === 'F' ? 'F' : 'M'; 
+    const div = ['I','II','III','IV','0'].includes(r.division) ? r.division : '0';
+    summary[sex][div]++;
+  });
+
   return (
     <div className="results-table-wrapper">
       
@@ -17,7 +26,7 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
       )}
 
       {/* MUHTASARI WA DIVISION */}
-      {showSummary && category === 'NECTA' && centreData && (
+      {showSummary && category === 'NECTA' && (
         <>
           <h3>MUHTASARI WA DIVISION (DIVISION PERFORMANCE SUMMARY)</h3>
           <div className="table-scroll">
@@ -34,12 +43,20 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
               </thead>
               <tbody>
                 <tr>
+                  <td>KE (F)</td>
+                  <td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td>
+                </tr>
+                <tr>
+                  <td>ME (M)</td>
+                  <td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td>
+                </tr>
+                <tr>
                   <td>JUMLA</td>
-                  <td>{centreData.div_1}</td>
-                  <td>{centreData.div_2}</td>
-                  <td>{centreData.div_3}</td>
-                  <td>{centreData.div_4}</td>
-                  <td>{centreData.div_0}</td>
+                  <td>{summary.F.I + summary.M.I}</td>
+                  <td>{summary.F.II + summary.M.II}</td>
+                  <td>{summary.F.III + summary.M.III}</td>
+                  <td>{summary.F.IV + summary.M.IV}</td>
+                  <td>{summary.F['0'] + summary.M['0']}</td>
                 </tr>
               </tbody>
             </table>
