@@ -10,7 +10,7 @@ function ViewResults() {
   const { examInfo } = useParams(); 
 
   const [results, setResults] = useState([]);
-  const [centreData, setCentreData] = useState(null); // Hifadhi takwimu za shule
+  const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
   
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
@@ -29,17 +29,15 @@ function ViewResults() {
         const year = examInfo.substring(0, 4);
         const type = examInfo.substring(4).toUpperCase();
 
-        // 1. Vuta matokeo ya wanafunzi
         query = supabase.from('results_necta').select('*')
-          .eq('exam_type', type)
           .eq('year', year)
+          .ilike('exam_type', type)
           .order('exam_number', { ascending: true });
 
         if (examNumber && searchType === 'number') {
           query = query.eq('exam_number', examNumber);
         }
 
-        // 2. Vuta takwimu za shule (Exam Centre Data)
         const { data: centre } = await supabase.from('exam_centres')
           .select('*')
           .eq('school_number', 'S3375')
@@ -49,7 +47,6 @@ function ViewResults() {
         if (centre) setCentreData(centre);
 
       } else {
-        // SHULE
         const parts = examInfo.split('-'); 
         const yearAndType = parts[0]; 
         const formPart = parts[1]; 
@@ -93,13 +90,7 @@ function ViewResults() {
         <p>Mwaka: {displayYear} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
       </div>
 
-      <ResultsTable 
-        results={results} 
-        loading={loading} 
-        category={isNecta ? 'NECTA' : 'SHULE'} 
-        searchType={searchType} 
-        centreData={centreData} 
-      />
+      <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} />
     </div>
   );
 }

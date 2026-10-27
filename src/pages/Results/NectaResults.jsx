@@ -16,16 +16,21 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      const { data } = await supabase.from('results_necta')
-        .select('year')
-        .eq('exam_type', examType);
+      // Tunavuta miaka yote iliyopo kwa ajili ya mtihani huu (bila kuweka .eq('exam_type'))
+      // Kisha tunachuja kwa code ili kuepuka matatizo ya herufi kubwa/ndogo
+      const { data, error } = await supabase.from('results_necta').select('year, exam_type');
 
-      if (data && data.length > 0) {
-        const years = [...new Set(data.map(item => item.year))].sort().reverse();
+      if (data) {
+        const filteredData = data.filter(item => 
+          item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
+        );
+        
+        const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
-        setYear(years[0]);
-      } else {
-        setAvailableYears([]);
+        
+        if (years.length > 0) {
+          setYear(years[0]);
+        }
       }
     };
     fetchYears();
@@ -39,8 +44,8 @@ function NectaResults() {
     setErrorMsg('');
 
     let query = supabase.from('results_necta').select('id')
-      .eq('exam_type', examType)
-      .eq('year', year);
+      .eq('year', year)
+      .ilike('exam_type', examType); // Tunatumia ilike kuepuka matatizo ya herufi
 
     if (searchType === 'number') {
       if (!examNumber) {
@@ -55,10 +60,7 @@ function NectaResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
-      // Tunaunda URL: Mfano 2025csee
       const examInfo = `${year}${examType.toLowerCase()}`;
-      
-      // Tunaelekeza kwenye URL mpya, na tunatuma taarifa za utafutaji kwa njia ya 'state'
       navigate(`/matokeo/necta/view/${examInfo}`, {
         state: { searchType, examNumber }
       });
@@ -108,7 +110,7 @@ function NectaResults() {
 
         {searchType === 'number' && (
           <div className="form-group">
-            <label>Namba ya Mtihani:</label>
+            <label>Namba ya Mtihani (Mfano: S3375/0001):</label>
             <input 
               type="text" 
               value={examNumber} 
