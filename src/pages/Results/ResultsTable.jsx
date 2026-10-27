@@ -1,33 +1,23 @@
-function ResultsTable({ results, loading, category, searchType }) {
+function ResultsTable({ results, loading, category, searchType, centreData }) {
   if (loading) return <p className="loading-text">Inatafuta matokeo...</p>;
   if (results.length === 0) return <p className="empty-msg">Hakuna matokeo yaliyopatikana.</p>;
 
-  // Kama ni utafutaji wa mtu mmoja (searchType === 'number'), hatuonyeshi muhtasari
   const showSummary = searchType === 'list';
-
-  const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
-  
-  results.forEach(r => {
-    const sex = r.sex && r.sex.toUpperCase() === 'F' ? 'F' : 'M'; 
-    const div = ['I','II','III','IV','0'].includes(r.division) ? r.division : '0';
-    summary[sex][div]++;
-  });
-
-  const overall = results[0]; 
 
   return (
     <div className="results-table-wrapper">
       
-      {/* Kama ni ORODHA, Onyesha Performance na Muhtasari */}
-      {showSummary && category === 'NECTA' && overall.total_passed && (
+      {/* OVERALL PERFORMANCE */}
+      {showSummary && category === 'NECTA' && centreData && (
         <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
           <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
-          <p><strong>Jumla ya Waliofaulu:</strong> {overall.total_passed}</p>
-          <p><strong>GPA ya Shule:</strong> {overall.centre_gpa}</p>
+          <p><strong>Jumla ya Waliofaulu:</strong> {centreData.total_passed}</p>
+          <p><strong>GPA ya Shule:</strong> {centreData.centre_gpa}</p>
         </div>
       )}
 
-      {showSummary && (
+      {/* MUHTASARI WA DIVISION */}
+      {showSummary && category === 'NECTA' && centreData && (
         <>
           <h3>MUHTASARI WA DIVISION (DIVISION PERFORMANCE SUMMARY)</h3>
           <div className="table-scroll">
@@ -44,20 +34,12 @@ function ResultsTable({ results, loading, category, searchType }) {
               </thead>
               <tbody>
                 <tr>
-                  <td>KE (F)</td>
-                  <td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td>
-                </tr>
-                <tr>
-                  <td>ME (M)</td>
-                  <td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td>
-                </tr>
-                <tr>
                   <td>JUMLA</td>
-                  <td>{summary.F.I + summary.M.I}</td>
-                  <td>{summary.F.II + summary.M.II}</td>
-                  <td>{summary.F.III + summary.M.III}</td>
-                  <td>{summary.F.IV + summary.M.IV}</td>
-                  <td>{summary.F['0'] + summary.M['0']}</td>
+                  <td>{centreData.div_1}</td>
+                  <td>{centreData.div_2}</td>
+                  <td>{centreData.div_3}</td>
+                  <td>{centreData.div_4}</td>
+                  <td>{centreData.div_0}</td>
                 </tr>
               </tbody>
             </table>

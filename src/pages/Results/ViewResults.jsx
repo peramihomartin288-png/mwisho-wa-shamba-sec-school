@@ -7,9 +7,10 @@ import './Results.css';
 function ViewResults() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { examInfo } = useParams(); // Mfano: 2025csee au 2024midterm-form2
+  const { examInfo } = useParams(); 
 
   const [results, setResults] = useState([]);
+  const [centreData, setCentreData] = useState(null); // Hifadhi takwimu za shule
   const [loading, setLoading] = useState(true);
   
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
@@ -28,6 +29,7 @@ function ViewResults() {
         const year = examInfo.substring(0, 4);
         const type = examInfo.substring(4).toUpperCase();
 
+        // 1. Vuta matokeo ya wanafunzi
         query = supabase.from('results_necta').select('*')
           .eq('exam_type', type)
           .eq('year', year)
@@ -36,7 +38,18 @@ function ViewResults() {
         if (examNumber && searchType === 'number') {
           query = query.eq('exam_number', examNumber);
         }
+
+        // 2. Vuta takwimu za shule (Exam Centre Data)
+        const { data: centre } = await supabase.from('exam_centres')
+          .select('*')
+          .eq('school_number', 'S3375')
+          .eq('year', year)
+          .single();
+          
+        if (centre) setCentreData(centre);
+
       } else {
+        // SHULE
         const parts = examInfo.split('-'); 
         const yearAndType = parts[0]; 
         const formPart = parts[1]; 
@@ -71,7 +84,6 @@ function ViewResults() {
 
   return (
     <div className="results-container" style={{ paddingTop: '20px' }}>
-      {/* Kitufe cha Rudi: Kinamrudisha kwenye ukurasa wa Matokeo moja kwa moja */}
       <button className="back-btn" onClick={() => navigate('/matokeo')}>
         ← Rudi kwenye Utafutaji
       </button>
@@ -81,7 +93,13 @@ function ViewResults() {
         <p>Mwaka: {displayYear} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
       </div>
 
-      <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} />
+      <ResultsTable 
+        results={results} 
+        loading={loading} 
+        category={isNecta ? 'NECTA' : 'SHULE'} 
+        searchType={searchType} 
+        centreData={centreData} 
+      />
     </div>
   );
 }
