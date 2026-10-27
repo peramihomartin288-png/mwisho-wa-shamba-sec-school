@@ -19,11 +19,7 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
         <li><Link to="/mawasiliano" onClick={toggleSidebar}>Mawasiliano</Link></li>
       </ul>
 
-      <div className="sidebar-footer">
-        <Link to="/ingia" className="login-btn" onClick={toggleSidebar}>
-          Ingia (Walimu)
-        </Link>
-      </div>
+      {/* Kitufe cha Ingia kimeondolewa hapa */}
     </div>
   );
 }

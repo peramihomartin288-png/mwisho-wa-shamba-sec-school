@@ -12,7 +12,6 @@ function ViewResults() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Vuta taarifa za ziada zilizotumwa (kama ni utafutaji wa namba fulani)
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
 
   useEffect(() => {
@@ -23,16 +22,11 @@ function ViewResults() {
 
     const fetchResults = async () => {
       setLoading(true);
-      
-      // Tunavunja URL. Mfano: "2025csee" -> mwaka = 2025, type = csee
-      // Mfano: "2024midterm-form2" -> mwaka = 2024, type = midterm, form = form2
-      
       let query;
 
       if (examInfo.includes('csee') || examInfo.includes('ftna')) {
-        // NECTA URL
-        const year = examInfo.substring(0, 4); // 2025
-        const type = examInfo.substring(4).toUpperCase(); // CSEE
+        const year = examInfo.substring(0, 4);
+        const type = examInfo.substring(4).toUpperCase();
 
         query = supabase.from('results_necta').select('*')
           .eq('exam_type', type)
@@ -43,15 +37,13 @@ function ViewResults() {
           query = query.eq('exam_number', examNumber);
         }
       } else {
-        // SHULE URL
-        // Tutaivunja kwa alama ya '-'
         const parts = examInfo.split('-'); 
-        const yearAndType = parts[0]; // "2024midterm"
-        const formPart = parts[1]; // "form2"
+        const yearAndType = parts[0]; 
+        const formPart = parts[1]; 
 
         const year = yearAndType.substring(0, 4);
         const type = yearAndType.substring(4);
-        const form = formPart.charAt(0).toUpperCase() + formPart.slice(1).replace('form', 'Form '); // "Form 2"
+        const form = formPart.charAt(0).toUpperCase() + formPart.slice(1).replace('form', 'Form ');
 
         query = supabase.from('results_school').select('*')
           .eq('exam_type', type)
@@ -74,15 +66,15 @@ function ViewResults() {
     fetchResults();
   }, [examInfo, searchType, searchQuery, examNumber, navigate]);
 
-  // Kubaini ni NECTA au SHULE kwa ajili ya kuonyesha vichwa
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna'));
-  
-  // Kuchukua taarifa za kuonyesha kwenye kichwa
   const displayYear = examInfo ? examInfo.substring(0, 4) : '';
 
   return (
     <div className="results-container" style={{ paddingTop: '20px' }}>
-      <button className="back-btn" onClick={() => navigate(-1)}>← Rudi kwenye Utafutaji</button>
+      {/* Kitufe cha Rudi: Kinamrudisha kwenye ukurasa wa Matokeo moja kwa moja */}
+      <button className="back-btn" onClick={() => navigate('/matokeo')}>
+        ← Rudi kwenye Utafutaji
+      </button>
       
       <div className="results-header-info" style={{ marginBottom: '20px', background: '#002b5e', color: 'white', padding: '15px', borderRadius: '8px' }}>
         <h2>{isNecta ? `Matokeo ya NECTA` : `Matokeo ya Shule`}</h2>
