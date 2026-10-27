@@ -4,7 +4,7 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
 
   const showSummary = searchType === 'list';
 
-  // 1. Hesabu za Muhtasari (Division Summary) kutoka kwa wanafunzi waliopo
+  // 1. Hesabu za Muhtasari (Division Summary) kutoka kwa wanafunzi
   const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
   
   results.forEach(r => {
