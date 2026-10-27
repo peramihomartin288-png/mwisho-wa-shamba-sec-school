@@ -1,0 +1,119 @@
+.library-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.library-container h1 {
+  color: #002b5e;
+  border-bottom: 3px solid #002b5e;
+  padding-bottom: 10px;
+}
+
+.library-desc {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+/* Vichujio */
+.filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filters select {
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  background: white;
+  font-size: 1rem;
+  flex: 1;
+  min-width: 150px;
+}
+
+/* Orodha ya Faili */
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  border-left: 5px solid #002b5e;
+}
+
+.file-icon {
+  font-size: 2rem;
+  margin-right: 15px;
+}
+
+.file-info {
+  flex: 1;
+}
+
+.file-info h3 {
+  margin: 0 0 5px 0;
+  color: #002b5e;
+  font-size: 1.1rem;
+}
+
+.file-info p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.download-btn {
+  background-color: #ffd700;
+  color: #002b5e;
+  padding: 10px 15px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.download-btn:hover {
+  background-color: #e6c200;
+}
+
+.empty-msg {
+  color: #666;
+  font-style: italic;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+/* Skeleton */
+.skeleton-list {
+  height: 80px;
+  background: #e0e0e0;
+  border-radius: 10px;
+  animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseSkeleton {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .file-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+  .file-icon {
+    margin: 0;
+  }
+}

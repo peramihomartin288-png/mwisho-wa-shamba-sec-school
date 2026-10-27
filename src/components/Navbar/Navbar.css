@@ -1,0 +1,76 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #002b5e;
+  color: white;
+  padding: 10px 15px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 999;
+  height: 70px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 26px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.navbar-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: white;
+  padding: 2px;
+}
+
+.navbar-title {
+  font-size: 1.1rem;
+  margin: 0;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.date-time {
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 4px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* Kwenye kompyuta, navbar inasogea kulia kwa sababu ya sidebar */
+@media (min-width: 769px) {
+  .navbar {
+    left: 250px;
+    padding: 10px 30px;
+  }
+  .menu-btn {
+    display: none;
+  }
+  .navbar-title {
+    font-size: 1.4rem;
+  }
+  .date-time {
+    font-size: 0.9rem;
+  }
+}

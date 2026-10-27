@@ -1,0 +1,56 @@
+/* =========================================
+   INTRO SCREEN
+   ========================================= */
+.intro-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #002b5e;
+  color: white;
+}
+
+.logo-loading {
+  width: 220px;
+  height: auto;
+  margin-bottom: 30px;
+}
+
+.loading-bar-container {
+  width: 60%;
+  max-width: 300px;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.loading-bar {
+  width: 100%;
+  height: 100%;
+  background-color: #ffd700;
+  border-radius: 10px;
+  animation: fillBar 3s linear forwards;
+}
+
+@keyframes fillBar {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* =========================================
+   MAIN LAYOUT
+   ========================================= */
+.main-content {
+  padding: 90px 20px 20px 20px; /* Tumeongeza nafasi ya juu kwa 90px */
+  min-height: 100vh;
+  background-color: #f4f4f4;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    margin-left: 250px;
+    padding-top: 90px;
+  }
+}

@@ -1,0 +1,175 @@
+.home-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* Hero Section */
+.hero-section {
+  background-color: #002b5e;
+  color: white;
+  padding: 60px 20px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.hero-section h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.motto {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #ffd700;
+  margin-bottom: 15px;
+  font-style: italic;
+}
+
+.about-short {
+  font-size: 1.1rem;
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Quick Links */
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 40px;
+}
+
+.quick-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  color: #002b5e;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-bottom: 4px solid #002b5e;
+}
+
+.quick-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  border-bottom-color: #ffd700;
+}
+
+.quick-card .icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.quick-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* Sections (Matangazo & Matukio) */
+.section {
+  margin-bottom: 40px;
+}
+
+.section-header {
+  border-bottom: 3px solid #002b5e;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  color: #002b5e;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border-left: 5px solid #002b5e;
+  display: flex;
+  flex-direction: column;
+}
+
+.card h3 {
+  margin-top: 0;
+  color: #002b5e;
+  font-size: 1.3rem;
+}
+
+.card p {
+  color: #444;
+  flex: 1;
+  line-height: 1.5;
+}
+
+.date-text {
+  display: block;
+  margin-top: 15px;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.empty-msg {
+  color: #666;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-section h1 {
+    font-size: 1.8rem;
+  }
+  .motto {
+    font-size: 1.2rem;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SKELETON LOADER (Muonekano wa Kusubiri) */
+.skeleton {
+  background: #e0e0e0;
+  border-radius: 8px;
+  animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseSkeleton {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+.skeleton-hero {
+  height: 250px;
+  margin-bottom: 30px;
+}
+
+.skeleton-quick {
+  height: 100px;
+}
+
+.skeleton-title {
+  height: 30px;
+  width: 50%;
+  margin-bottom: 20px;
+}
+
+.skeleton-card {
+  height: 150px;
+}
