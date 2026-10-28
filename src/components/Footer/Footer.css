@@ -1,0 +1,91 @@
+.footer {
+  background: linear-gradient(135deg, #002b5e 0%, #000000 100%);
+  color: white;
+  padding: 50px 20px 20px 20px;
+  margin-top: 40px;
+  text-align: center;
+}
+
+.footer-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.footer-logo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background-color: white;
+  padding: 5px;
+  margin-bottom: 15px;
+}
+
+.footer-brand h2 {
+  font-size: 1.6rem;
+  margin: 0 0 10px 0;
+  color: #fff;
+}
+
+.footer-motto {
+  color: #ffd700;
+  font-weight: bold;
+  font-style: italic;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.footer-contact h3 {
+  color: #ffd700;
+  border-bottom: 2px solid #ffd700;
+  padding-bottom: 5px;
+  margin-bottom: 15px;
+  display: inline-block;
+  font-size: 1.2rem;
+}
+
+.footer-contact p {
+  margin: 8px 0;
+  font-size: 1rem;
+  color: #e0e0e0;
+}
+
+.footer-sponsor {
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 15px 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.footer-sponsor p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sponsor-name {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-top: 5px !important;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 40px;
+  padding-top: 20px;
+  font-size: 0.9rem;
+  color: #aaa;
+}
+
+.footer-bottom p {
+  margin: 0;
+}

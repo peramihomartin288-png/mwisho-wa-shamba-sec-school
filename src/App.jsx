@@ -12,6 +12,7 @@ import Results from './pages/Results/Results';
 import ViewResults from './pages/Results/ViewResults'; 
 import Sidebar from './components/Sidebar/Sidebar';
 import Navbar from './components/Navbar/Navbar';
+import Footer from './components/Footer/Footer';
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -42,20 +43,21 @@ function App() {
       <Navbar toggleSidebar={toggleSidebar} />
       <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
       
-      <div className="main-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/kuhusu" element={<About />} />
-          <Route path="/walimu" element={<Teachers />} />
-          <Route path="/walimu/:id" element={<TeacherProfile />} />
-          <Route path="/maktaba" element={<Library />} />
-          <Route path="/mawasiliano" element={<Contact />} />
-          <Route path="/matokeo" element={<Results />} />
-          
-          {/* Routes Mpya za Matokeo */}
-          <Route path="/matokeo/necta/view/:examInfo" element={<ViewResults />} />
-          <Route path="/matokeo/shule/view/:examInfo" element={<ViewResults />} />
-        </Routes>
+      <div className="page-wrapper">
+        <div className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/kuhusu" element={<About />} />
+            <Route path="/walimu" element={<Teachers />} />
+            <Route path="/walimu/:id" element={<TeacherProfile />} />
+            <Route path="/maktaba" element={<Library />} />
+            <Route path="/mawasiliano" element={<Contact />} />
+            <Route path="/matokeo" element={<Results />} />
+            <Route path="/matokeo/necta/view/:examInfo" element={<ViewResults />} />
+            <Route path="/matokeo/shule/view/:examInfo" element={<ViewResults />} />
+          </Routes>
+        </div>
+        <Footer />
       </div>
     </Router>
   );
