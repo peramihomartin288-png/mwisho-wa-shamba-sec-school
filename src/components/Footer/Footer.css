@@ -1,8 +1,8 @@
 .footer {
   background: linear-gradient(135deg, #002b5e 0%, #000000 100%);
   color: white;
-  padding: 50px 20px 20px 20px;
-  margin-top: 40px;
+  padding: 25px 15px 15px 15px; /* Tumepunguza padding */
+  margin-top: 20px; /* Tumepunguza margin */
   text-align: center;
 }
 
@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  gap: 15px; /* Tumepunguza nafasi kati ya vitu */
   max-width: 800px;
   margin: 0 auto;
 }
@@ -22,17 +22,17 @@
 }
 
 .footer-logo {
-  width: 90px;
-  height: 90px;
+  width: 60px; /* Nembo imepunguzwa kutoka 90px */
+  height: 60px;
   border-radius: 50%;
   background-color: white;
-  padding: 5px;
-  margin-bottom: 15px;
+  padding: 3px;
+  margin-bottom: 8px;
 }
 
 .footer-brand h2 {
-  font-size: 1.6rem;
-  margin: 0 0 10px 0;
+  font-size: 1.2rem; /* Maandishi yamepunguzwa */
+  margin: 0 0 5px 0;
   color: #fff;
 }
 
@@ -41,51 +41,67 @@
   font-weight: bold;
   font-style: italic;
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 0.9rem; /* Imepunguzwa */
 }
 
 .footer-contact h3 {
   color: #ffd700;
   border-bottom: 2px solid #ffd700;
-  padding-bottom: 5px;
-  margin-bottom: 15px;
+  padding-bottom: 3px;
+  margin-bottom: 10px;
   display: inline-block;
-  font-size: 1.2rem;
+  font-size: 1rem; /* Imepunguzwa */
 }
 
 .footer-contact p {
-  margin: 8px 0;
-  font-size: 1rem;
+  margin: 4px 0; /* Nafasi kati ya mistari imepunguzwa */
+  font-size: 0.85rem; /* Maandishi yamepunguzwa */
   color: #e0e0e0;
 }
 
 .footer-sponsor {
   background-color: rgba(255, 255, 255, 0.05);
-  padding: 15px 30px;
+  padding: 10px 20px; /* Imepunguzwa */
   border-radius: 8px;
   border: 1px solid rgba(255, 215, 0, 0.3);
 }
 
 .footer-sponsor p {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.85rem;
 }
 
 .sponsor-name {
   color: #ffd700;
   font-weight: bold;
-  font-size: 1.1rem;
-  margin-top: 5px !important;
+  font-size: 0.95rem;
+  margin-top: 3px !important;
 }
 
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  margin-top: 40px;
-  padding-top: 20px;
-  font-size: 0.9rem;
+  margin-top: 20px; /* Imepunguzwa */
+  padding-top: 10px;
+  font-size: 0.75rem; /* Imepunguzwa sana */
   color: #aaa;
 }
 
 .footer-bottom p {
   margin: 0;
+}
+
+/* Kwenye kompyuta, tunapanga kando kando */
+@media (min-width: 768px) {
+  .footer-container {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    text-align: left;
+  }
+  .footer-brand {
+    align-items: flex-start;
+  }
+  .footer-contact {
+    text-align: left;
+  }
 }
