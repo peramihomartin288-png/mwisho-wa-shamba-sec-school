@@ -17,11 +17,11 @@ function NectaResults() {
     const fetchYears = async () => {
       setYear('');
       
-      // TUNATUMIA RPC FUNCTION KUPATA MIAKA PEKEE
+      // TUNATUMIA RPC FUNCTION (get_unique_necta_years)
       const { data, error } = await supabase.rpc('get_unique_necta_years', { p_exam_type: examType });
 
       if (error) {
-        console.log("Kosa la Database:", error.message);
+        console.log("Kosa la RPC:", error.message);
         return;
       }
 
