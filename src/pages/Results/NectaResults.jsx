@@ -17,11 +17,11 @@ function NectaResults() {
     const fetchYears = async () => {
       setYear('');
       
-      // TUNATUMIA .range(0, 9999) KUVUTA RECORDS ZOTE KUTOKA TABLE
+      // TUNATUMIA .range(0, 999999) KUVUTA RECORDS ZOTE KUTOKA TABLE
       const { data, error } = await supabase
         .from('results_necta')
         .select('year, exam_type')
-        .range(0, 9999); 
+        .range(0, 999999); 
 
       if (error) {
         console.log("Kosa la Database:", error.message);
@@ -29,12 +29,10 @@ function NectaResults() {
       }
 
       if (data) {
-        // Kuchuja kwa aina ya mtihani
         const filteredData = data.filter(item => 
           item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
         );
         
-        // Kuchukua miaka yote na kuondoa marudio
         const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
         
