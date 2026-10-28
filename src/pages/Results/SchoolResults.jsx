@@ -76,7 +76,7 @@ function SchoolResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
-      // Tunatengeneza URL kama: 2024midterm-form1
+      // Tunatengeneza URL kama: 2024midterm-form1 (na nafasi imeondolewa)
       const cleanExamType = examType.toLowerCase().replace(/\s+/g, '');
       const cleanForm = form.toLowerCase().replace(/\s+/g, ''); // inatoa "form1"
       const examInfo = `${year}${cleanExamType}-${cleanForm}`;
