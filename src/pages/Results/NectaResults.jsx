@@ -6,7 +6,7 @@ function NectaResults() {
   const navigate = useNavigate();
   const [examType, setExamType] = useState('CSEE');
   const [searchType, setSearchType] = useState('list');
-  const [year, setYear] = useState('');
+  const [year, setYear] = useState('Zote'); // Tumeongeza 'Zote'
   const [examNumber, setExamNumber] = useState('');
   
   const [availableYears, setAvailableYears] = useState([]);
@@ -15,25 +15,14 @@ function NectaResults() {
 
   useEffect(() => {
     const fetchYears = async () => {
-      // Tunavuta data zote kwanza
-      const { data, error } = await supabase.from('results_necta').select('year, exam_type');
-      
-      if (error) {
-        console.log("Kosa la Supabase:", error.message);
-        return;
-      }
-
+      // Tunavuta miaka yote iliyopo kwa ajili ya mtihani huu
+      const { data } = await supabase.from('results_necta').select('year, exam_type');
       if (data) {
         const filteredData = data.filter(item => 
           item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
         );
-        
         const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
-        
-        if (years.length > 0) {
-          setYear(years[0]);
-        }
       }
     };
     fetchYears();
@@ -41,15 +30,18 @@ function NectaResults() {
 
   const handleSearch = async (e) => {
     e.preventDefault();
-    if (!year) return;
-
     setLoading(true);
     setErrorMsg('');
 
     let query = supabase.from('results_necta').select('*')
-      .eq('year', year)
       .ilike('exam_type', examType);
 
+    // Kama mwaka sio 'Zote', chuja kwa mwaka
+    if (year !== 'Zote') {
+      query = query.eq('year', year);
+    }
+
+    // Kama ni utafutaji wa namba, ongeza filter ya namba
     if (searchType === 'number') {
       if (!examNumber) {
         setErrorMsg('Tafadhali weka namba ya mtihani.');
@@ -59,16 +51,23 @@ function NectaResults() {
       query = query.eq('exam_number', examNumber);
     }
 
-    const { data, error } = await query;
+    const { data } = await query;
     setLoading(false);
 
-    if (error) {
-      setErrorMsg('Kosa la Database: ' + error.message);
-    } else if (data && data.length > 0) {
-      const examInfo = `${year}${examType.toLowerCase()}`;
-      navigate(`/matokeo/necta/view/${examInfo}`, {
-        state: { searchType, examNumber }
-      });
+    if (data && data.length > 0) {
+      // Kama ni namba moja, tupeleke kwenye ukurasa wa maelezo
+      if (searchType === 'number') {
+        const examInfo = `${data[0].year}${examType.toLowerCase()}`;
+        navigate(`/matokeo/necta/view/${examInfo}`, {
+          state: { searchType, examNumber }
+        });
+      } else {
+        // Kama ni orodha, tunaweza kupeleka kwenye ukurasa wa matokeo yote
+        const examInfo = `zote-${examType.toLowerCase()}`;
+        navigate(`/matokeo/necta/view/${examInfo}`, {
+          state: { searchType: 'list' }
+        });
+      }
     } else {
       setErrorMsg('Hakuna matokeo yaliyopatikana kwa taarifa ulizoweka.');
     }
@@ -88,14 +87,11 @@ function NectaResults() {
 
         <div className="form-group">
           <label>Mwaka:</label>
-          <select value={year} onChange={(e) => setYear(e.target.value)} required>
-            {availableYears.length === 0 ? (
-              <option value="">Hakuna Matokeo</option>
-            ) : (
-              availableYears.map(y => (
-                <option key={y} value={y}>{y}</option>
-              ))
-            )}
+          <select value={year} onChange={(e) => setYear(e.target.value)}>
+            <option value="Zote">Zote (Miaka Yote)</option>
+            {availableYears.map(y => (
+              <option key={y} value={y}>{y}</option>
+            ))}
           </select>
         </div>
 
@@ -127,7 +123,7 @@ function NectaResults() {
 
         {errorMsg && <p className="error-msg">{errorMsg}</p>}
 
-        <button type="submit" className="search-btn" disabled={loading || availableYears.length === 0}>
+        <button type="submit" className="search-btn" disabled={loading}>
           {loading ? 'Inachunguza...' : 'Tafuta Matokeo'}
         </button>
       </form>

@@ -25,31 +25,37 @@ function ViewResults() {
       setLoading(true);
       let query;
 
-      if (examInfo.includes('csee') || examInfo.includes('ftna')) {
-        const year = examInfo.substring(0, 4);
-        const type = examInfo.substring(4).toUpperCase();
+      // Kama URL ina 'zote', inamaanisha ni utafutaji wa miaka yote
+      const isAllYears = examInfo.startsWith('zote-');
 
-        // Vuta takwimu za shule
-        const { data: centre, error: centreErr } = await supabase.from('exam_centres')
-          .select('*')
-          .eq('school_number', 'S3375')
-          .eq('year', year)
-          .single();
-          
-        if (centreErr) console.log("Centre Error:", centreErr);
-        if (centre) setCentreData(centre);
-
-        // Vuta wanafunzi
+      if (examInfo.includes('csee') || examInfo.includes('ftna') || isAllYears) {
+        const type = isAllYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
+        
         query = supabase.from('results_necta').select('*')
-          .eq('year', year)
           .ilike('exam_type', type)
+          .order('year', { ascending: false })
           .order('exam_number', { ascending: true });
+
+        // Kama sio miaka yote, chuja mwaka
+        if (!isAllYears) {
+          const year = examInfo.substring(0, 4);
+          query = query.eq('year', year);
+          
+          // Vuta takwimu za shule kwa mwaka huo
+          const { data: centre } = await supabase.from('exam_centres')
+            .select('*')
+            .eq('school_number', 'S3375')
+            .eq('year', year)
+            .single();
+          if (centre) setCentreData(centre);
+        }
 
         if (examNumber && searchType === 'number') {
           query = query.eq('exam_number', examNumber);
         }
 
       } else {
+        // SHULE
         const parts = examInfo.split('-'); 
         const yearAndType = parts[0]; 
         const formPart = parts[1]; 
@@ -71,8 +77,7 @@ function ViewResults() {
         }
       }
 
-      const { data, error } = await query;
-      if (error) console.log("Query Error:", error);
+      const { data } = await query;
       if (data) setResults(data);
       setLoading(false);
     };
@@ -80,8 +85,8 @@ function ViewResults() {
     fetchResults();
   }, [examInfo, searchType, searchQuery, examNumber, navigate]);
 
-  const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna'));
-  const displayYear = examInfo ? examInfo.substring(0, 4) : '';
+  const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
+  const displayYear = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
 
   return (
     <div className="results-container" style={{ paddingTop: '20px' }}>
