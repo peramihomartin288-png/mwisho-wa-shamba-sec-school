@@ -17,7 +17,7 @@ function SchoolResults() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // 1. Vuta Aina za Mitihani (Midterm, Terminal, n.k.)
+  // 1. Vuta Aina za Mitihani
   useEffect(() => {
     const fetchExamTypes = async () => {
       const { data } = await supabase.from('results_school').select('exam_type');
@@ -30,7 +30,7 @@ function SchoolResults() {
     fetchExamTypes();
   }, []);
 
-  // 2. Vuta Miaka pekee kutoka kwa mtihani na kidato kilichochaguliwa
+  // 2. Vuta Miaka pekee (Kama ilivyo kwa NECTA)
   useEffect(() => {
     const fetchYears = async () => {
       if (!examType) return;
@@ -38,6 +38,7 @@ function SchoolResults() {
       setAvailableYears([]);
       setYear(''); 
 
+      // Tunavuta mwaka pekee kwa usalama wa kasi
       const { data } = await supabase.from('results_school')
         .select('year')
         .eq('exam_type', examType)
