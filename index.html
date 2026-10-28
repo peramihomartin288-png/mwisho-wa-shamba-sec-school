@@ -7,22 +7,23 @@
     
     <title>Mwisho wa Shamba sec school</title>
 
+    <-- 1. Ondoa Primary Key ya zamani (Bila kufuta data)
+ALTER TABLE public.results_necta 
+DROP CONSTRAINT results_necta_pkey;
+
+-- 2. Weka Primary Key mpya inayojumuisha exam_type
+ALTER TABLE public.results_necta 
+ADD PRIMARY KEY (exam_number, exam_type, Hii ndio inayosomwa na WhatsApp/Mitandao ya kijamii -->
     <meta property="og:title" content="Mwisho wa Shamba sec school" />
     <meta property="og:type" content="website" />
     
-    <!-- Picha itajipatia yenyewe kutoka kwenye folda la public -->
-    <meta property="og:image" content="/logo.png" />
-    
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Mwisho wa Shamba sec school" />
-    <meta name="twitter:image" content="/logo.png" />
 
-    <!-- Script ndogo ya kudetect URL na kuipachika kwenye meta tags -->
     <script>
       document.addEventListener("DOMContentLoaded", function() {
         const currentUrl = window.location.origin + window.location.pathname;
         
-        // Weka og:url
         let ogUrl = document.querySelector('meta[property="og:url"]');
         if (!ogUrl) {
           ogUrl = document.createElement('meta');
@@ -31,11 +32,10 @@
         }
         ogUrl.setAttribute('content', currentUrl);
 
-        // Weka og:image ikiwa na URL kamili
-        let ogImage = document.querySelector('meta[property="og:image"]');
-        if (ogImage) {
-          ogImage.setAttribute('content', window.location.origin + '/logo.png');
-        }
+        let ogImage = document.createElement('meta');
+        ogImage.setAttribute('property', 'og:image');
+        ogImage.setAttribute('content', window.location.origin + '/logo.png');
+        document.head.appendChild(ogImage);
       });
     </script>
   </head>
