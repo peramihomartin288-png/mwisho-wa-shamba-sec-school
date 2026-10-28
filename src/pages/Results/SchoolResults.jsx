@@ -17,7 +17,6 @@ function SchoolResults() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // 1. Vuta Aina za Mitihani
   useEffect(() => {
     const fetchExamTypes = async () => {
       const { data } = await supabase.from('results_school').select('exam_type');
@@ -30,15 +29,12 @@ function SchoolResults() {
     fetchExamTypes();
   }, []);
 
-  // 2. Vuta Miaka pekee (Kama ilivyo kwa NECTA)
   useEffect(() => {
     const fetchYears = async () => {
       if (!examType) return;
-      
       setAvailableYears([]);
       setYear(''); 
 
-      // Tunavuta mwaka pekee kwa usalama wa kasi
       const { data } = await supabase.from('results_school')
         .select('year')
         .eq('exam_type', examType)
@@ -80,8 +76,9 @@ function SchoolResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
+      // Tunatengeneza URL kama: 2024midterm-form1
       const cleanExamType = examType.toLowerCase().replace(/\s+/g, '');
-      const cleanForm = form.toLowerCase().replace(/\s+/g, '');
+      const cleanForm = form.toLowerCase().replace(/\s+/g, ''); // inatoa "form1"
       const examInfo = `${year}${cleanExamType}-${cleanForm}`;
 
       navigate(`/matokeo/shule/view/${examInfo}`, {
