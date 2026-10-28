@@ -17,6 +17,7 @@ function SchoolResults() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // 1. Vuta Aina za Mitihani (Midterm, Terminal, n.k.)
   useEffect(() => {
     const fetchExamTypes = async () => {
       const { data } = await supabase.from('results_school').select('exam_type');
@@ -29,9 +30,11 @@ function SchoolResults() {
     fetchExamTypes();
   }, []);
 
+  // 2. Vuta Miaka pekee kutoka kwa mtihani na kidato kilichochaguliwa
   useEffect(() => {
     const fetchYears = async () => {
       if (!examType) return;
+      
       setAvailableYears([]);
       setYear(''); 
 
@@ -76,7 +79,6 @@ function SchoolResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
-      // Tunaunda URL kama: 2024midterm-form2
       const cleanExamType = examType.toLowerCase().replace(/\s+/g, '');
       const cleanForm = form.toLowerCase().replace(/\s+/g, '');
       const examInfo = `${year}${cleanExamType}-${cleanForm}`;
@@ -134,7 +136,7 @@ function SchoolResults() {
             </label>
             <label>
               <input type="radio" value="number" checked={searchType === 'number'} onChange={() => setSearchType('number')} />
-              Kwa Namba
+              Kwa Namba au Jina
             </label>
           </div>
         </div>
