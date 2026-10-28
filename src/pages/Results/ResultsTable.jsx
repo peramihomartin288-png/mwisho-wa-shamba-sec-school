@@ -4,7 +4,6 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
 
   const showSummary = searchType === 'list';
 
-  // 1. Hesabu za Muhtasari (Division Summary) kutoka kwa wanafunzi
   const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
   
   results.forEach(r => {
@@ -13,10 +12,12 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
     summary[sex][div]++;
   });
 
+  // MPANGILIO RASMI WA NECTA
+  const nectaOrder = ["CIV", "HIST", "GEO", "ED/KISLAMU", "B/KNOWL", "KISW", "ENGL", "LIT ENG", "PHY", "CHEM", "BIO", "B/MATH"];
+
   return (
     <div className="results-table-wrapper">
       
-      {/* OVERALL PERFORMANCE - Tunaionyesha kama category ni NECTA na centreData ipo */}
       {showSummary && category === 'NECTA' && centreData && (
         <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
           <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
@@ -25,7 +26,6 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
         </div>
       )}
 
-      {/* MUHTASARI WA DIVISION */}
       {showSummary && category === 'NECTA' && (
         <>
           <h3>MUHTASARI WA DIVISION (DIVISION PERFORMANCE SUMMARY)</h3>
@@ -80,10 +80,22 @@ function ResultsTable({ results, loading, category, searchType, centreData }) {
           <tbody>
             {results.map((r) => {
               let subjectsString = 'Hakuna';
+              
               if (r.subjects) {
-                if (typeof r.subjects === 'string') subjectsString = r.subjects;
-                else if (r.subjects.raw) subjectsString = r.subjects.raw;
-                else subjectsString = Object.entries(r.subjects).map(([key, val]) => `${key}-${val}`).join(', ');
+                // Kama subjects ni JSON object yenye key "raw" (Kama ilivyo kwenye database yetu)
+                if (r.subjects.raw) {
+                  subjectsString = r.subjects.raw;
+                } 
+                // Kama ni JSON object ya masomo (mfano {"CIV":"D", "HIST":"C"})
+                else if (typeof r.subjects === 'object') {
+                  // Tunapanga masomo kwa kutumia mpangilio wetu
+                  const orderedSubjects = nectaOrder.filter(sub => r.subjects[sub] !== undefined);
+                  // Kisha tunaunganisha na masomo mengine yaliyobaki (kama yapo)
+                  const remainingSubjects = Object.keys(r.subjects).filter(sub => !nectaOrder.includes(sub));
+                  const finalOrder = [...orderedSubjects, ...remainingSubjects];
+                  
+                  subjectsString = finalOrder.map(key => `${key}-${r.subjects[key]}`).join(', ');
+                }
               }
               
               return (
