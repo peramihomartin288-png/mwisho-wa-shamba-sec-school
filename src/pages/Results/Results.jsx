@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import NectaResults from './NectaResults';
 import SchoolResults from './SchoolResults';
+import PerformanceChart from './PerformanceChart'; // Ongeza hii
 import './Results.css';
 
 function Results() {
@@ -25,6 +26,9 @@ function Results() {
             <p>Midterm, Terminal, Annual, Joint n.k.</p>
           </button>
         </div>
+
+        {/* WEKA GRAFU HAPA CHINI YA VITUFE */}
+        <PerformanceChart />
       </div>
     );
   }
