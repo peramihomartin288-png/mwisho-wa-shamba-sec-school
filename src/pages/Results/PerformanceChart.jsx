@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 function PerformanceChart() {
   const [cseeData, setCseeData] = useState([]);
@@ -22,7 +22,7 @@ function PerformanceChart() {
           allYears.push(y.toString());
         }
 
-        // 3. Panga data ya CSEE
+        // 3. Panga data ya CSEE na FTNA
         const cseeMap = {};
         const ftnaMap = {};
 
@@ -36,15 +36,17 @@ function PerformanceChart() {
           if (type === 'FTNA') ftnaMap[c.year] = percentage;
         });
 
-        // 4. Jenga data ya mwisho ikiwa na miaka yote (hata kama haina data)
+        // 4. Jenga data ya mwisho ikiwa na miaka yote
         const finalCsee = allYears.map(year => ({
           year: year,
-          percentage: cseeMap[year] || 0 // Kama hakuna data, weka 0
+          percentage: cseeMap[year] || 0,
+          hasData: cseeMap[year] !== undefined // Kutambua kama mwaka huu una data
         }));
 
         const finalFtna = allYears.map(year => ({
           year: year,
-          percentage: ftnaMap[year] || 0
+          percentage: ftnaMap[year] || 0,
+          hasData: ftnaMap[year] !== undefined
         }));
 
         setCseeData(finalCsee);
@@ -56,14 +58,14 @@ function PerformanceChart() {
 
   if (cseeData.length === 0 && ftnaData.length === 0) return null;
 
-  // Mapambo ya Tooltip
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
+      const data = payload[0].payload;
       return (
         <div style={{ backgroundColor: '#fff', padding: '10px', border: '1px solid #ccc', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
           <p style={{ margin: 0, fontWeight: 'bold' }}>{`Mwaka: ${label}`}</p>
-          <p style={{ margin: 0, color: payload[0].payload.percentage === 0 ? '#999' : '#002b5e' }}>
-            {`Ufaulu: ${payload[0].payload.percentage}%`}
+          <p style={{ margin: 0, color: data.hasData ? (payload[0].fill === '#002b5e' ? '#002b5e' : '#b8860b') : '#999' }}>
+            {data.hasData ? `Ufaulu: ${data.percentage}%` : 'Hakuna Data'}
           </p>
         </div>
       );
@@ -82,14 +84,17 @@ function PerformanceChart() {
           </h3>
           <div style={{ width: '100%', height: 250 }}>
             <ResponsiveContainer>
-              {/* Tumeongeza barCategoryGap ili bars zipate nafasi kubwa */}
-              <BarChart data={cseeData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap="20%">
+              <BarChart data={cseeData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap={0}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} />
+                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} interval={0} />
                 <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#555' }} />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0, 43, 94, 0.1)' }} />
-                {/* Tumepanua barSize kuwa 30 */}
-                <Bar dataKey="percentage" fill="#002b5e" radius={[4, 4, 0, 0]} barSize={30} />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
+                {/* Tumetumia Bar moja kubwa, na Cell kuficha zile zisizo na data */}
+                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={25}>
+                  {cseeData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.hasData ? '#002b5e' : 'transparent'} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -104,13 +109,16 @@ function PerformanceChart() {
           </h3>
           <div style={{ width: '100%', height: 250 }}>
             <ResponsiveContainer>
-              <BarChart data={ftnaData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap="20%">
+              <BarChart data={ftnaData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap={0}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} />
+                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} interval={0} />
                 <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#555' }} />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 215, 0, 0.1)' }} />
-                {/* Tumepanua barSize kuwa 30 */}
-                <Bar dataKey="percentage" fill="#ffd700" radius={[4, 4, 0, 0]} barSize={30} />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
+                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={25}>
+                  {ftnaData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.hasData ? '#ffd700' : 'transparent'} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
