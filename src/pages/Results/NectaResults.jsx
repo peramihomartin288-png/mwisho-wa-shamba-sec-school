@@ -16,8 +16,12 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      // Tunatumia RPC kupiga function ya database
-      const { data, error } = await supabase.rpc('get_necta_years', { p_exam_type: examType });
+      
+      // TUNATUMIA .range(0, 9999) KUVUTA RECORDS ZOTE KUTOKA TABLE
+      const { data, error } = await supabase
+        .from('results_necta')
+        .select('year, exam_type')
+        .range(0, 9999); 
 
       if (error) {
         console.log("Kosa la Database:", error.message);
@@ -25,9 +29,18 @@ function NectaResults() {
       }
 
       if (data) {
-        const years = data.map(item => item.year);
+        // Kuchuja kwa aina ya mtihani
+        const filteredData = data.filter(item => 
+          item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
+        );
+        
+        // Kuchukua miaka yote na kuondoa marudio
+        const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
-        if (years.length > 0) setYear(years[0]);
+        
+        if (years.length > 0) {
+          setYear(years[0]);
+        }
       }
     };
     fetchYears();
