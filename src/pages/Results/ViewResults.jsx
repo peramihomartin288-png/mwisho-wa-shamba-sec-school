@@ -27,6 +27,7 @@ function ViewResults() {
       const isAllYears = examInfo.startsWith('zote-');
 
       if (examInfo.includes('csee') || examInfo.includes('ftna') || isAllYears) {
+        // NECTA
         const type = isAllYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
         
         query = supabase.from('results_necta').select('*')
@@ -52,16 +53,18 @@ function ViewResults() {
         }
 
       } else {
+        // SHULE: URL ipo kama 2024midterm-form1
         const parts = examInfo.split('-'); 
-        const yearAndType = parts[0]; 
-        const formPart = parts[1]; 
+        const yearAndType = parts[0]; // "2024midterm"
+        const formPart = parts[1]; // "form1"
 
         const year = yearAndType.substring(0, 4);
-        const type = yearAndType.substring(4);
-        const form = formPart.replace('form', 'Form '); 
+        const type = yearAndType.substring(4); // "midterm"
+        const form = formPart.replace('form', 'Form '); // "Form 1"
 
+        // TUMEBADILISHA .eq KUWA .ilike KWA AJILI YA exam_type
         query = supabase.from('results_school').select('*')
-          .eq('exam_type', type)
+          .ilike('exam_type', type) 
           .eq('form', form)
           .eq('year', year)
           .order('student_number', { ascending: true });
