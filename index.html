@@ -5,23 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google" content="notranslate" />
     
-    <!-- Hapa ndipo tunapoweka jina la tovuti -->
     <title>Mwisho wa Shamba sec school</title>
 
-    <!-- Hizi ni Meta Tags za Kushare (Open Graph) -->
     <meta property="og:title" content="Mwisho wa Shamba sec school" />
-    <meta property="og:description" content="Tovuti rasmi ya Shule ya Sekondari Mwisho wa Shamba (S3375). Pakua notes, angalia matokeo, na fuatilia matangazo ya shule." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://mwiseco.us.ci" />
-    <!-- Badilisha link ya picha hapa chini kama una picha nzuri ya kushare -->
-    <meta property="og:image" content="https://mwiseco.us.ci/logo.png" />
     
-    <!-- Kwa ajili ya Twitter -->
+    <!-- Picha itajipatia yenyewe kutoka kwenye folda la public -->
+    <meta property="og:image" content="/logo.png" />
+    
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Mwisho wa Shamba sec school" />
-    <meta name="twitter:description" content="Tovuti rasmi ya Shule ya Sekondari Mwisho wa Shamba (S3375)." />
-    <meta name="twitter:image" content="https://mwiseco.us.ci/logo.png" />
+    <meta name="twitter:image" content="/logo.png" />
 
+    <!-- Script ndogo ya kudetect URL na kuipachika kwenye meta tags -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        const currentUrl = window.location.origin + window.location.pathname;
+        
+        // Weka og:url
+        let ogUrl = document.querySelector('meta[property="og:url"]');
+        if (!ogUrl) {
+          ogUrl = document.createElement('meta');
+          ogUrl.setAttribute('property', 'og:url');
+          document.head.appendChild(ogUrl);
+        }
+        ogUrl.setAttribute('content', currentUrl);
+
+        // Weka og:image ikiwa na URL kamili
+        let ogImage = document.querySelector('meta[property="og:image"]');
+        if (ogImage) {
+          ogImage.setAttribute('content', window.location.origin + '/logo.png');
+        }
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
