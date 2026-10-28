@@ -16,17 +16,24 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      const { data, error } = await supabase.rpc('get_unique_necta_years', { p_exam_type: examType });
+      
+      // Njia ya mwanzo: Kuvuta miaka pekee kwa select
+      const { data, error } = await supabase
+        .from('results_necta')
+        .select('year')
+        .ilike('exam_type', examType);
 
       if (error) {
-        console.log("Kosa la RPC:", error.message);
+        console.log("Kosa:", error.message);
         return;
       }
 
-      if (data) {
-        const years = data.map(item => item.year);
+      if (data && data.length > 0) {
+        const years = [...new Set(data.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
         if (years.length > 0) setYear(years[0]);
+      } else {
+        setAvailableYears([]);
       }
     };
     fetchYears();
