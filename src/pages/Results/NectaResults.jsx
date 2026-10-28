@@ -6,7 +6,7 @@ function NectaResults() {
   const navigate = useNavigate();
   const [examType, setExamType] = useState('CSEE');
   const [searchType, setSearchType] = useState('list');
-  const [year, setYear] = useState('Zote'); // Tumeongeza 'Zote'
+  const [year, setYear] = useState('Zote'); 
   const [examNumber, setExamNumber] = useState('');
   
   const [availableYears, setAvailableYears] = useState([]);
@@ -15,7 +15,6 @@ function NectaResults() {
 
   useEffect(() => {
     const fetchYears = async () => {
-      // Tunavuta miaka yote iliyopo kwa ajili ya mtihani huu
       const { data } = await supabase.from('results_necta').select('year, exam_type');
       if (data) {
         const filteredData = data.filter(item => 
@@ -36,12 +35,10 @@ function NectaResults() {
     let query = supabase.from('results_necta').select('*')
       .ilike('exam_type', examType);
 
-    // Kama mwaka sio 'Zote', chuja kwa mwaka
     if (year !== 'Zote') {
       query = query.eq('year', year);
     }
 
-    // Kama ni utafutaji wa namba, ongeza filter ya namba
     if (searchType === 'number') {
       if (!examNumber) {
         setErrorMsg('Tafadhali weka namba ya mtihani.');
@@ -55,15 +52,14 @@ function NectaResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
-      // Kama ni namba moja, tupeleke kwenye ukurasa wa maelezo
       if (searchType === 'number') {
         const examInfo = `${data[0].year}${examType.toLowerCase()}`;
         navigate(`/matokeo/necta/view/${examInfo}`, {
           state: { searchType, examNumber }
         });
       } else {
-        // Kama ni orodha, tunaweza kupeleka kwenye ukurasa wa matokeo yote
-        const examInfo = `zote-${examType.toLowerCase()}`;
+        // Kama amechagua 'Zote', tunatengeneza URL maalum
+        const examInfo = year === 'Zote' ? `zote-${examType.toLowerCase()}` : `${year}${examType.toLowerCase()}`;
         navigate(`/matokeo/necta/view/${examInfo}`, {
           state: { searchType: 'list' }
         });

@@ -24,29 +24,30 @@ function ViewResults() {
     const fetchResults = async () => {
       setLoading(true);
       let query;
-
-      // Kama URL ina 'zote', inamaanisha ni utafutaji wa miaka yote
       const isAllYears = examInfo.startsWith('zote-');
 
       if (examInfo.includes('csee') || examInfo.includes('ftna') || isAllYears) {
         const type = isAllYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
         
+        // 1. Vuta matokeo ya wanafunzi
         query = supabase.from('results_necta').select('*')
           .ilike('exam_type', type)
           .order('year', { ascending: false })
           .order('exam_number', { ascending: true });
 
-        // Kama sio miaka yote, chuja mwaka
+        // 2. Kama sio miaka yote, chuja mwaka na vuta takwimu za shule
         if (!isAllYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
           
-          // Vuta takwimu za shule kwa mwaka huo
+          // TUNATAFUTA KWA school_number, exam_type, NA year (Kulingana na Primary Key yako)
           const { data: centre } = await supabase.from('exam_centres')
             .select('*')
             .eq('school_number', 'S3375')
+            .eq('exam_type', type) // Tumeongeza hii
             .eq('year', year)
             .single();
+            
           if (centre) setCentreData(centre);
         }
 
@@ -55,7 +56,7 @@ function ViewResults() {
         }
 
       } else {
-        // SHULE
+        // SHULE (Hapa hakuna mabadiliko makubwa)
         const parts = examInfo.split('-'); 
         const yearAndType = parts[0]; 
         const formPart = parts[1]; 
