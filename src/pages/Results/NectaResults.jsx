@@ -16,8 +16,6 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      
-      // TUNATUMIA RPC FUNCTION (get_unique_necta_years)
       const { data, error } = await supabase.rpc('get_unique_necta_years', { p_exam_type: examType });
 
       if (error) {
