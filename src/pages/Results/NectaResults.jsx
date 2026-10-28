@@ -17,11 +17,8 @@ function NectaResults() {
     const fetchYears = async () => {
       setYear('');
       
-      // TUNATUMIA .range(0, 999999) KUVUTA RECORDS ZOTE KUTOKA TABLE
-      const { data, error } = await supabase
-        .from('results_necta')
-        .select('year, exam_type')
-        .range(0, 999999); 
+      // TUNATUMIA RPC FUNCTION KUPATA MIAKA PEKEE
+      const { data, error } = await supabase.rpc('get_unique_necta_years', { p_exam_type: examType });
 
       if (error) {
         console.log("Kosa la Database:", error.message);
@@ -29,16 +26,9 @@ function NectaResults() {
       }
 
       if (data) {
-        const filteredData = data.filter(item => 
-          item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
-        );
-        
-        const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
+        const years = data.map(item => item.year);
         setAvailableYears(years);
-        
-        if (years.length > 0) {
-          setYear(years[0]);
-        }
+        if (years.length > 0) setYear(years[0]);
       }
     };
     fetchYears();

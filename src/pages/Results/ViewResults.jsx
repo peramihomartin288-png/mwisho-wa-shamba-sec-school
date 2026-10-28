@@ -29,25 +29,21 @@ function ViewResults() {
       if (examInfo.includes('csee') || examInfo.includes('ftna') || isAllYears) {
         const type = isAllYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
         
-        // 1. Vuta matokeo ya wanafunzi
         query = supabase.from('results_necta').select('*')
           .ilike('exam_type', type)
           .order('year', { ascending: false })
           .order('exam_number', { ascending: true });
 
-        // 2. Kama sio miaka yote, chuja mwaka na vuta takwimu za shule
         if (!isAllYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
           
-          // TUNATAFUTA KWA school_number, exam_type, NA year (Kulingana na Primary Key yako)
           const { data: centre } = await supabase.from('exam_centres')
             .select('*')
             .eq('school_number', 'S3375')
-            .eq('exam_type', type) // Tumeongeza hii
+            .eq('exam_type', type)
             .eq('year', year)
             .single();
-            
           if (centre) setCentreData(centre);
         }
 
@@ -56,7 +52,7 @@ function ViewResults() {
         }
 
       } else {
-        // SHULE (Hapa hakuna mabadiliko makubwa)
+        // SHULE
         const parts = examInfo.split('-'); 
         const yearAndType = parts[0]; 
         const formPart = parts[1]; 
