@@ -1,3 +1,4 @@
+cat > src/pages/Results/ViewResults.jsx << 'EOF'
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
