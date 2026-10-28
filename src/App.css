@@ -1,4 +1,6 @@
-/* Intro */
+/* =========================================
+   INTRO SCREEN
+   ========================================= */
 .intro-screen {
   display: flex;
   flex-direction: column;
@@ -9,10 +11,12 @@
   color: white;
 }
 
+/* Nembo kubwa, haina duara, haina background */
 .logo-loading {
-  width: 220px;
+  width: 300px; /* Ukubwa umeongezwa */
   height: auto;
   margin-bottom: 30px;
+  /* Hakuna border-radius, hakuna background-color, hakuna padding */
 }
 
 .loading-bar-container {
@@ -37,7 +41,9 @@
   100% { width: 100%; }
 }
 
-/* Layout */
+/* =========================================
+   LAYOUT (Maudhui na Footer)
+   ========================================= */
 .page-wrapper {
   display: flex;
   flex-direction: column;
