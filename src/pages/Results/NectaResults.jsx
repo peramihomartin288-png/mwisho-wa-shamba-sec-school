@@ -6,7 +6,7 @@ function NectaResults() {
   const navigate = useNavigate();
   const [examType, setExamType] = useState('CSEE');
   const [searchType, setSearchType] = useState('list');
-  const [year, setYear] = useState('Zote'); 
+  const [year, setYear] = useState(''); 
   const [examNumber, setExamNumber] = useState('');
   
   const [availableYears, setAvailableYears] = useState([]);
@@ -15,13 +15,26 @@ function NectaResults() {
 
   useEffect(() => {
     const fetchYears = async () => {
-      const { data } = await supabase.from('results_necta').select('year, exam_type');
+      setYear('');
+      // Tunavuta mwaka na aina ya mtihani pekee (sio data zote za mwanafunzi)
+      // Hii inarahisisha mfumo na kurudisha data haraka
+      const { data, error } = await supabase
+        .from('results_necta')
+        .select('year, exam_type');
+
       if (data) {
+        // Kuchuja kwa aina ya mtihani (CSEE/FTNA)
         const filteredData = data.filter(item => 
           item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
         );
+        
+        // Kuchukua miaka yote na kuondoa marudio
         const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
+        
+        if (years.length > 0) {
+          setYear(years[0]); // Chagua mwaka wa kwanza kiotomatiki
+        }
       }
     };
     fetchYears();
@@ -29,15 +42,14 @@ function NectaResults() {
 
   const handleSearch = async (e) => {
     e.preventDefault();
+    if (!year) return;
+
     setLoading(true);
     setErrorMsg('');
 
     let query = supabase.from('results_necta').select('*')
+      .eq('year', year)
       .ilike('exam_type', examType);
-
-    if (year !== 'Zote') {
-      query = query.eq('year', year);
-    }
 
     if (searchType === 'number') {
       if (!examNumber) {
@@ -52,18 +64,10 @@ function NectaResults() {
     setLoading(false);
 
     if (data && data.length > 0) {
-      if (searchType === 'number') {
-        const examInfo = `${data[0].year}${examType.toLowerCase()}`;
-        navigate(`/matokeo/necta/view/${examInfo}`, {
-          state: { searchType, examNumber }
-        });
-      } else {
-        // Kama amechagua 'Zote', tunatengeneza URL maalum
-        const examInfo = year === 'Zote' ? `zote-${examType.toLowerCase()}` : `${year}${examType.toLowerCase()}`;
-        navigate(`/matokeo/necta/view/${examInfo}`, {
-          state: { searchType: 'list' }
-        });
-      }
+      const examInfo = `${year}${examType.toLowerCase()}`;
+      navigate(`/matokeo/necta/view/${examInfo}`, {
+        state: { searchType, examNumber }
+      });
     } else {
       setErrorMsg('Hakuna matokeo yaliyopatikana kwa taarifa ulizoweka.');
     }
@@ -83,11 +87,14 @@ function NectaResults() {
 
         <div className="form-group">
           <label>Mwaka:</label>
-          <select value={year} onChange={(e) => setYear(e.target.value)}>
-            <option value="Zote">Zote (Miaka Yote)</option>
-            {availableYears.map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
+          <select value={year} onChange={(e) => setYear(e.target.value)} required>
+            {availableYears.length === 0 ? (
+              <option value="">Hakuna Matokeo</option>
+            ) : (
+              availableYears.map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))
+            )}
           </select>
         </div>
 
@@ -119,7 +126,7 @@ function NectaResults() {
 
         {errorMsg && <p className="error-msg">{errorMsg}</p>}
 
-        <button type="submit" className="search-btn" disabled={loading}>
+        <button type="submit" className="search-btn" disabled={loading || availableYears.length === 0}>
           {loading ? 'Inachunguza...' : 'Tafuta Matokeo'}
         </button>
       </form>
