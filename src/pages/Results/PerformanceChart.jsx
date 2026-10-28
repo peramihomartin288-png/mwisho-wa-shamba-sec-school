@@ -11,18 +11,15 @@ function PerformanceChart() {
       const { data: centres } = await supabase.from('exam_centres').select('*');
 
       if (centres && centres.length > 0) {
-        // 1. Tafuta mwaka wa kwanza na wa mwisho kwenye database
         const years = centres.map(c => parseInt(c.year));
         const minYear = Math.min(...years);
         const maxYear = Math.max(...years);
 
-        // 2. Tengeneza orodha ya miaka yote kuanzia mwanzo hadi mwisho
         const allYears = [];
         for (let y = minYear; y <= maxYear; y++) {
           allYears.push(y.toString());
         }
 
-        // 3. Panga data ya CSEE na FTNA
         const cseeMap = {};
         const ftnaMap = {};
 
@@ -36,11 +33,10 @@ function PerformanceChart() {
           if (type === 'FTNA') ftnaMap[c.year] = percentage;
         });
 
-        // 4. Jenga data ya mwisho ikiwa na miaka yote
         const finalCsee = allYears.map(year => ({
           year: year,
           percentage: cseeMap[year] || 0,
-          hasData: cseeMap[year] !== undefined // Kutambua kama mwaka huu una data
+          hasData: cseeMap[year] !== undefined
         }));
 
         const finalFtna = allYears.map(year => ({
@@ -78,19 +74,19 @@ function PerformanceChart() {
       
       {/* Grafu ya CSEE */}
       {cseeData.length > 0 && (
-        <div style={{ background: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}>
+        <div style={{ background: 'white', padding: '15px', borderRadius: '16px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}>
           <h3 style={{ color: '#002b5e', textAlign: 'center', marginBottom: '20px', fontWeight: 'bold' }}>
             📈 Maendeleo ya Ufaulu: CSEE (Form 4)
           </h3>
           <div style={{ width: '100%', height: 250 }}>
             <ResponsiveContainer>
-              <BarChart data={cseeData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap={0}>
+              <BarChart data={cseeData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} interval={0} />
+                {/* HAPA NDIPO TUNAWEKA interval={1} ILI IRUKE MIAKA MIAKA MBILI MBILI */}
+                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 11 }} interval={1} />
                 <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#555' }} />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
-                {/* Tumetumia Bar moja kubwa, na Cell kuficha zile zisizo na data */}
-                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={25}>
+                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={28}>
                   {cseeData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.hasData ? '#002b5e' : 'transparent'} />
                   ))}
@@ -103,18 +99,19 @@ function PerformanceChart() {
 
       {/* Grafu ya FTNA */}
       {ftnaData.length > 0 && (
-        <div style={{ background: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}>
+        <div style={{ background: 'white', padding: '15px', borderRadius: '16px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}>
           <h3 style={{ color: '#b8860b', textAlign: 'center', marginBottom: '20px', fontWeight: 'bold' }}>
             📈 Maendeleo ya Ufaulu: FTNA (Form 2)
           </h3>
           <div style={{ width: '100%', height: 250 }}>
             <ResponsiveContainer>
-              <BarChart data={ftnaData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }} barCategoryGap={0}>
+              <BarChart data={ftnaData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 12 }} interval={0} />
+                {/* HAPA PIA TUNAWEKA interval={1} */}
+                <XAxis dataKey="year" tick={{ fill: '#555', fontSize: 11 }} interval={1} />
                 <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#555' }} />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
-                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={25}>
+                <Bar dataKey="percentage" radius={[4, 4, 0, 0]} barSize={28}>
                   {ftnaData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.hasData ? '#ffd700' : 'transparent'} />
                   ))}
