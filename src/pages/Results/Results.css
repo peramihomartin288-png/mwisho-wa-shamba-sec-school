@@ -1,154 +1,252 @@
+/* =========================================
+   RESULTS PAGE PROFESSIONAL UI
+   ========================================= */
 .results-container {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .results-container h1 {
   color: #002b5e;
-  border-bottom: 3px solid #002b5e;
+  font-size: 2.2rem;
+  font-weight: 800;
+  border-bottom: 4px solid #ffd700;
   padding-bottom: 10px;
+  display: inline-block;
+  margin-bottom: 30px;
 }
 
 .desc {
-  color: #666;
-  margin-bottom: 20px;
+  color: #555;
+  font-size: 1.1rem;
+  margin-bottom: 30px;
 }
 
-/* Kuchagua Category */
+/* Kuchagua Category (NECTA au Shule) */
 .category-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 25px;
   margin-top: 30px;
 }
 
 .category-card {
   background: white;
   padding: 40px 20px;
-  border-radius: 10px;
-  border: 2px solid #002b5e;
+  border-radius: 16px;
+  border: 2px solid transparent;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  position: relative;
+  overflow: hidden;
 }
 
 .category-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 15px 30px rgba(0, 43, 94, 0.15);
+  border-color: #002b5e;
 }
 
 .category-card .icon {
-  font-size: 3rem;
+  font-size: 3.5rem;
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
+  transition: transform 0.3s ease;
+}
+
+.category-card:hover .icon {
+  transform: scale(1.1);
 }
 
 .category-card h2 {
   color: #002b5e;
   margin: 0 0 10px 0;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-/* Fomu */
+.category-card p {
+  color: #666;
+  margin: 0;
+}
+
+/* Fomu ya Utafutaji */
 .result-form-container {
   background: white;
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  border-top: 5px solid #002b5e;
+}
+
+.result-form-container h2 {
+  color: #002b5e;
+  margin-top: 0;
+  margin-bottom: 25px;
+  font-size: 1.8rem;
+  font-weight: 800;
 }
 
 .result-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 20px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
 }
 
 .form-group label {
-  font-weight: bold;
+  font-weight: 700;
   color: #333;
+  font-size: 0.95rem;
 }
 
 .form-group select, .form-group input[type="text"] {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  padding: 14px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
   font-size: 1rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: #f8fafc;
 }
 
+.form-group select:focus, .form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #002b5e;
+  background-color: white;
+  box-shadow: 0 0 0 4px rgba(0, 43, 94, 0.1);
+}
+
+/* Radio Buttons */
 .radio-group {
   display: flex;
-  gap: 20px;
+  gap: 25px;
+  margin-top: 5px;
 }
 
 .radio-group label {
-  font-weight: normal;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   cursor: pointer;
+  color: #444;
 }
 
-.search-btn {
-  background-color: #002b5e;
+.radio-group input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #002b5e; /* Rangi ya bluu inapochaguliwa */
+}
+
+/* Vitufe (Buttons) */
+.search-btn, .back-btn {
+  background: linear-gradient(135deg, #002b5e 0%, #004080 100%);
   color: white;
-  padding: 12px;
+  padding: 15px;
   border: none;
-  border-radius: 5px;
-  font-weight: bold;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
   cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 43, 94, 0.3);
   margin-top: 10px;
-  font-size: 1rem;
+}
+
+.search-btn:hover, .back-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 43, 94, 0.4);
+  background: linear-gradient(135deg, #004080 0%, #002b5e 100%);
+}
+
+.search-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .back-btn {
-  background: none;
-  border: none;
+  background: transparent;
   color: #002b5e;
-  font-weight: bold;
-  cursor: pointer;
-  margin-bottom: 15px;
+  box-shadow: none;
+  padding: 10px 0;
   font-size: 1rem;
+  display: inline-block;
 }
 
-/* Jedwali */
+.back-btn:hover {
+  background: transparent;
+  color: #ffd700; /* Hubadilika njano */
+  transform: translateX(-5px); /* Inasogea kushoto */
+}
+
+/* Jedwali la Matokeo */
 .results-table-wrapper {
   margin-top: 30px;
   background: white;
-  padding: 20px;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
 }
 
 .results-table-wrapper h3 {
   color: #002b5e;
-  font-size: 1rem;
-  margin-top: 20px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  border-left: 4px solid #ffd700;
+  padding-left: 10px;
 }
 
 .table-scroll {
-  overflow-x: auto; /* Muhimu kwa ajili ya simu */
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
 }
 
 .results-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  min-width: 600px;
 }
 
 .results-table th, .results-table td {
-  border: 1px solid #ddd;
-  padding: 10px;
+  border: 1px solid #e2e8f0;
+  padding: 12px 15px;
   text-align: center;
 }
 
 .results-table th {
-  background-color: #002b5e;
+  background: #002b5e;
   color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: sticky;
+  top: 0;
+}
+
+.results-table tr:nth-child(even) {
+  background-color: #f8fafc; /* Rangi ya kijivu hafifu kwa mistari */
+}
+
+.results-table tr:hover {
+  background-color: #e0f2fe; /* Rangi ya bluu hafifu inapoguswa */
 }
 
 .summary-table th {
@@ -157,58 +255,34 @@
 
 .subjects-cell {
   text-align: left !important;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* Overall Performance */
+.overall-performance {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+  border: 1px solid #dee2e6 !important;
+  border-left: 6px solid #ffd700 !important;
+  border-radius: 12px !important;
+}
+
+/* Error Message */
+.error-msg {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 5px solid #b91c1c;
+  font-weight: 600;
+  margin-top: 15px;
 }
 
 /* Responsive */
-@media (max-width: 600px) {
-  .category-grid {
-    grid-template-columns: 1fr;
-  }
-  .radio-group {
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-
-/* Ujumbe wa Kosa */
-.error-msg {
-  background-color: #ffebee;
-  color: #c62828;
-  padding: 15px;
-  border-radius: 5px;
-  border-left: 5px solid #c62828;
-  font-weight: bold;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-/* Marekebisho ya Jedwali kwa ajili ya Simu (Responsive Table) */
-.results-table-wrapper {
-  width: 100%;
-  overflow: hidden;
-}
-
-.table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch; /* Kwa ajili ya simu */
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.results-table {
-  min-width: 600px; /* Inalazimisha jedwali kuwa pana ili liskechi vizuri */
-  width: 100%;
-}
-
-.results-table th, .results-table td {
-  padding: 12px 10px;
-  white-space: nowrap; /* Inazuia maandishi yaliyopo kwenye seli kuvunjika ovyo */
-}
-
-/* Ruhusu safu ya masomo ivunjike vizuri */
-.subjects-cell {
-  white-space: normal !important;
-  min-width: 200px;
-  font-size: 0.85rem;
+@media (max-width: 768px) {
+  .category-grid { grid-template-columns: 1fr; }
+  .radio-group { flex-direction: column; gap: 15px; }
+  .result-form-container { padding: 25px; }
+  .results-table-wrapper { padding: 20px; }
+  .results-container h1 { font-size: 1.8rem; }
 }
