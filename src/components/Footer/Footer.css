@@ -1,7 +1,7 @@
 .footer {
   background: linear-gradient(135deg, #002b5e 0%, #000000 100%);
   color: white;
-  padding: 20px 15px 15px 15px; /* Nafasi ndogo */
+  padding: 20px 15px 15px 15px;
   text-align: center;
 }
 
@@ -21,17 +21,17 @@
 }
 
 .footer-logo {
-  width: 50px; /* Nembo ndogo sana */
-  height: 50px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background-color: white;
-  padding: 2px;
-  margin-bottom: 5px;
+  padding: 3px;
+  margin-bottom: 8px;
 }
 
 .footer-brand h2 {
-  font-size: 1rem;
-  margin: 0 0 3px 0;
+  font-size: 1.1rem;
+  margin: 0 0 5px 0;
   color: #fff;
 }
 
@@ -40,37 +40,39 @@
   font-weight: bold;
   font-style: italic;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .footer-contact h3 {
   color: #ffd700;
-  font-size: 0.85rem;
-  margin: 5px 0;
+  font-size: 0.9rem;
+  margin: 8px 0;
 }
 
 .footer-contact p {
-  margin: 2px 0;
-  font-size: 0.75rem;
+  margin: 3px 0;
+  font-size: 0.8rem;
   color: #e0e0e0;
 }
 
+/* HAPA NDIPO TUNABADILISHA PEMBE KUWA NUSU DURARA */
 .footer-sponsor {
   background-color: rgba(255, 255, 255, 0.05);
-  padding: 5px 15px;
-  border-radius: 5px;
+  padding: 8px 25px; /* Nafasi ndani */
+  border-radius: 30px; /* Hii inafanya pembe ziwe nusu duara */
   border: 1px solid rgba(255, 215, 0, 0.3);
-  font-size: 0.75rem;
+  margin-top: 5px;
 }
 
 .footer-sponsor p {
   margin: 0;
+  font-size: 0.8rem;
 }
 
 .sponsor-name {
   color: #ffd700;
   font-weight: bold;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   margin-top: 2px !important;
 }
 
@@ -78,7 +80,7 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: 15px;
   padding-top: 10px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: #aaa;
 }
 
