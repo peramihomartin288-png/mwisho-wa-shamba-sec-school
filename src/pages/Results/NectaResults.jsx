@@ -16,24 +16,27 @@ function NectaResults() {
   useEffect(() => {
     const fetchYears = async () => {
       setYear('');
-      // Tunavuta mwaka na aina ya mtihani pekee (sio data zote za mwanafunzi)
-      // Hii inarahisisha mfumo na kurudisha data haraka
+      // TUMEVUTA DATA ZOTE KWA KUTUMIA .range() ILI KUPATA MIAAKA YOTE
       const { data, error } = await supabase
         .from('results_necta')
-        .select('year, exam_type');
+        .select('year, exam_type')
+        .range(0, 9999); // <-- HAPA NDIO SULUHISHO
+
+      if (error) {
+        console.log("Kosa la Database:", error.message);
+        return;
+      }
 
       if (data) {
-        // Kuchuja kwa aina ya mtihani (CSEE/FTNA)
         const filteredData = data.filter(item => 
           item.exam_type && item.exam_type.toUpperCase().includes(examType.toUpperCase())
         );
         
-        // Kuchukua miaka yote na kuondoa marudio
         const years = [...new Set(filteredData.map(item => item.year))].sort().reverse();
         setAvailableYears(years);
         
         if (years.length > 0) {
-          setYear(years[0]); // Chagua mwaka wa kwanza kiotomatiki
+          setYear(years[0]);
         }
       }
     };
@@ -49,7 +52,8 @@ function NectaResults() {
 
     let query = supabase.from('results_necta').select('*')
       .eq('year', year)
-      .ilike('exam_type', examType);
+      .ilike('exam_type', examType)
+      .range(0, 9999); // <-- HAPA PIA
 
     if (searchType === 'number') {
       if (!examNumber) {
