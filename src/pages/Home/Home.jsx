@@ -54,7 +54,7 @@ function Home() {
       {/* HERO SECTION */}
       <div className="hero-section">
         <div className="hero-content">
-          <h1>{settings ? settings.school_name : 'Karibu Mwisho wa Shamba'}</h1>
+          <h1>{settings ? settings.school_name : 'Karibu Mwisho wa Shamba sec school'}</h1>
           <p className="motto">{settings ? settings.motto : 'Strive For Excel'}</p>
           <p className="about-short">{settings ? settings.about_short : 'Shule yetu inajivunia kutoa elimu bora kwa wanafunzi wetu.'}</p>
         </div>

@@ -21,7 +21,7 @@ export default function Navbar({ toggleSidebar }) {
           ☰
         </button>
         <img src="/logo.png" alt="Logo" className="navbar-logo" />
-        <h1 className="navbar-title">Mwisho wa Shamba</h1>
+        <h1 className="navbar-title">Mwisho wa Shamba sec school</h1>
       </div>
       
       <div className="navbar-right">

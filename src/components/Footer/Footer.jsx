@@ -19,7 +19,7 @@ export default function Footer() {
         {/* Nembo, Jina na Kaulimbiu */}
         <div className="footer-brand">
           <img src="/logo.png" alt="Logo" className="footer-logo" />
-          <h2>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h2>
+          <h2>{settings?.school_name || 'Mwisho wa Shamba sec school sec school'}</h2>
           <p className="footer-motto">{settings?.motto || 'Strive For Excel'}</p>
         </div>
 
@@ -40,7 +40,7 @@ export default function Footer() {
 
       {/* Haki Miliki */}
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} {settings?.school_name || 'Mwisho wa Shamba'}. Haki zote zimehifadhiwa.</p>
+        <p>© {new Date().getFullYear()} {settings?.school_name || 'Mwisho wa Shamba sec school'}. Haki zote zimehifadhiwa.</p>
       </div>
     </footer>
   );
