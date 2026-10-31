@@ -28,7 +28,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         const hasJune = value.june !== null && value.june !== undefined && value.june !== '' && Number.isFinite(Number(value.june));
         const terminalAverage = hasMarch && hasJune
           ? (Number(value.march) + Number(value.june)) / 2
-          : hasJune ? Number(value.june) : hasMarch ? Number(value.march) : null;
+          : hasJune ? Number(value.june) / 2 : hasMarch ? Number(value.march) : null;
         const mark = full
           ? (terminalAverage !== null ? Number(terminalAverage.toFixed(2)) : (value.average ?? value.avg ?? '—'))
           : (value[resultMode] ?? value.mark ?? value.grade ?? '—');
