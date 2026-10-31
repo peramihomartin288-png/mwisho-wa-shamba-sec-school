@@ -71,3 +71,12 @@
     font-size: 0.9rem;
   }
 }
+
+
+/* Student result pages hide the sidebar, so the desktop navbar must use full width. */
+@media (min-width: 769px) {
+  .navbar.navbar-results-view {
+    left: 0;
+    width: 100%;
+  }
+}
