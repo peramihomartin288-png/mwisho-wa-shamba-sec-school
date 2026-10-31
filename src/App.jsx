@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import useWindowSize from './hooks/useWindowSize';
 import './App.css';
 import Home from './pages/Home/Home';
@@ -14,36 +14,18 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 
-function App() {
-  const [loading, setLoading] = useState(true);
+function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { width } = useWindowSize();
-
-  useEffect(() => {
-    setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-  }, []);
+  const location = useLocation();
+  const isStudentResultView = /^\\/matokeo\\/(necta|shule)\\/view\\//.test(location.pathname);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
-  if (loading) {
-    return (
-      <div className="intro-screen">
-        <img src="/logo.png" alt="Logo" className="logo-loading" />
-        <div className="loading-bar-container">
-          <div className="loading-bar"></div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <Router>
-      <Navbar toggleSidebar={toggleSidebar} />
-      <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
-      
-      <div className="page-wrapper">
+    <>
+      <Navbar toggleSidebar={toggleSidebar} showMenu={!isStudentResultView} />
+      {!isStudentResultView && <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />}
+      <div className={`page-wrapper ${isStudentResultView ? 'results-view-mode' : ''}`}>
         <div className="main-content">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -59,6 +41,32 @@ function App() {
         </div>
         <Footer />
       </div>
+    </>
+  );
+}
+
+function App() {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="intro-screen">
+        <img src="/logo.png" alt="Logo" className="logo-loading" />
+        <div className="loading-bar-container">
+          <div className="loading-bar"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }
