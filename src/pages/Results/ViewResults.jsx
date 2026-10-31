@@ -36,21 +36,22 @@ function ViewResults() {
       } else {
         const [yearType, formPart] = examInfo.split('-');
         const year = yearType.substring(0, 4);
-        mode = yearType.substring(4).toLowerCase();
+        mode = yearType.substring(4);
         const form = formPart.replace('form', 'Form ');
-        if (mode.startsWith('x')) {
+        if (mode.toLowerCase().startsWith('x')) {
           customLabel = decodeURIComponent(mode.substring(1));
           query = supabase.from('results_school').select('*').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
           query = query.order('student_number', { ascending: true });
         } else {
-          const terminal = ['march', 'june', 'fullterminal'].includes(mode);
+          const normalizedMode = mode.toLowerCase();
+          const terminal = ['march', 'june', 'fullterminal'].includes(normalizedMode);
           query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('*').eq('form', form).eq('year', year);
-          if (mode === 'march') query = query.eq('march_published', true);
-          else if (mode === 'june') query = query.eq('june_published', true);
-          else if (mode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
-          else if (mode === 'october') query = query.eq('october_published', true);
-          else if (mode === 'december') query = query.eq('december_published', true);
-          else if (mode === 'fullannual') query = query.eq('october_published', true).eq('december_published', true);
+          if (normalizedMode === 'march') query = query.eq('march_published', true);
+          else if (normalizedMode === 'june') query = query.eq('june_published', true);
+          else if (normalizedMode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
+          else if (normalizedMode === 'october') query = query.eq('october_published', true);
+          else if (normalizedMode === 'december') query = query.eq('december_published', true);
+          else if (normalizedMode === 'fullannual') query = query.eq('october_published', true).eq('december_published', true);
           else { if (alive) { setResults([]); setLoading(false); } return; }
           query = query.order('student_number', { ascending: true });
         }
@@ -67,8 +68,8 @@ function ViewResults() {
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
   const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
   const rawMode = examInfo && !isNecta ? examInfo.split('-')[0].substring(4) : '';
-  const isCustom = rawMode.startsWith('x');
-  const mode = isCustom ? 'custom' : rawMode;
+  const isCustom = rawMode.toLowerCase().startsWith('x');
+  const mode = isCustom ? 'custom' : rawMode.toLowerCase();
   const customLabel = isCustom ? decodeURIComponent(rawMode.substring(1)) : '';
   const labels = { march: 'Midterm (Machi)', june: 'Terminal (Juni)', fullterminal: 'Full Terminal', october: 'Midannual (Oktoba)', december: 'Annual (Desemba)', fullannual: 'Full Annual' };
 
