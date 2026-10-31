@@ -64,3 +64,27 @@
     padding-top: 90px;
   }
 }
+
+/* Student result pages use the full desktop width without the navigation sidebar. */
+.page-wrapper.results-view-mode {
+  margin-left: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-wrapper.results-view-mode .main-content {
+  width: 100%;
+  min-width: 0;
+  padding-left: clamp(12px, 2.5vw, 32px);
+  padding-right: clamp(12px, 2.5vw, 32px);
+}
+
+.page-wrapper.results-view-mode .results-container {
+  width: 100%;
+  max-width: 1500px;
+}
+
+.page-wrapper.results-view-mode .results-table-wrapper {
+  width: 100%;
+  min-width: 0;
+}
