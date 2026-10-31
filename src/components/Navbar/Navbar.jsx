@@ -15,7 +15,7 @@ export default function Navbar({ toggleSidebar, showMenu = true }) {
   const timeString = currentTime.toLocaleTimeString('sw-TZ', { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${!showMenu ? 'navbar-results-view' : ''}`}>
       <div className="navbar-left">
         {showMenu && <button className="menu-btn" onClick={toggleSidebar}>☰</button>}
         <img src="/logo.png" alt="Logo" className="navbar-logo" />
