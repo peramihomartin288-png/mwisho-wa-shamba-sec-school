@@ -30,7 +30,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         const hasSecondPeriod = secondPeriodMark !== null && secondPeriodMark !== undefined && secondPeriodMark !== '' && Number.isFinite(Number(secondPeriodMark));
         const fullReportAverage = hasFirstPeriod && hasSecondPeriod
           ? (Number(firstPeriodMark) + Number(secondPeriodMark)) / 2
-          : hasSecondPeriod ? Number(secondPeriodMark) / 2 : hasFirstPeriod ? Number(firstPeriodMark) : null;
+          : hasSecondPeriod ? Number(secondPeriodMark) / 2 : hasFirstPeriod ? Number(firstPeriodMark) / 2 : null;
         const mark = full
           ? (fullReportAverage !== null ? Number(fullReportAverage.toFixed(2)) : (value.average ?? value.avg ?? '—'))
           : (value[resultMode] ?? value.mark ?? value.grade ?? '—');
