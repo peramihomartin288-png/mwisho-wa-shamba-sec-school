@@ -16,27 +16,47 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     ? (gpaValues.reduce((sum, value) => sum + value, 0) / gpaValues.length).toFixed(2)
     : '—';
   const order = ["CIV", "HIST", "GEO", "ED/KISLAMU", "B/KNOWL", "KISW", "ENGL", "LIT ENG", "PHY", "CHEM", "BIO", "B/MATH"];
+  const subjectNames = {
+    CIV: 'Civics', HIST: 'History', GEO: 'Geography', 'ED/KISLAMU': 'Elimu ya Dini',
+    'B/KNOWL': 'Bible Knowledge', KISW: 'Kiswahili', ENGL: 'English',
+    'LIT ENG': 'Literature in English', PHY: 'Physics', CHEM: 'Chemistry',
+    BIO: 'Biology', 'B/MATH': 'Basic Mathematics', MATH: 'Mathematics',
+    HISABATI: 'Hisabati', KISWAHILI: 'Kiswahili', KIINGEREZA: 'Kiingereza'
+  };
+  const isGrade = value => typeof value === 'string' && /^[A-F]$/i.test(value.trim());
   const subjectText = subjects => {
     if (!subjects) return 'Hakuna';
-    if (subjects.raw) return subjects.raw;
+    if (typeof subjects === 'string') {
+      try { subjects = JSON.parse(subjects); } catch { return subjects; }
+    }
+    if (subjects.raw) {
+      try { subjects = typeof subjects.raw === 'string' ? JSON.parse(subjects.raw) : subjects.raw; }
+      catch { return String(subjects.raw); }
+    }
     if (typeof subjects !== 'object' || Array.isArray(subjects)) return String(subjects);
     const keys = [...order.filter(k => k in subjects), ...Object.keys(subjects).filter(k => !order.includes(k))];
     return keys.map(key => {
       const value = subjects[key];
+      const subjectName = value && typeof value === 'object'
+        ? (value.subject || subjectNames[key] || key)
+        : (subjectNames[key] || key);
+      let grade = '—';
       if (value && typeof value === 'object') {
-        const firstPeriodMark = resultMode === 'fullannual' ? value.october : value.march;
-        const secondPeriodMark = resultMode === 'fullannual' ? value.december : value.june;
-        const hasFirstPeriod = firstPeriodMark !== null && firstPeriodMark !== undefined && firstPeriodMark !== '' && Number.isFinite(Number(firstPeriodMark));
-        const hasSecondPeriod = secondPeriodMark !== null && secondPeriodMark !== undefined && secondPeriodMark !== '' && Number.isFinite(Number(secondPeriodMark));
-        const fullReportAverage = hasFirstPeriod && hasSecondPeriod
-          ? (Number(firstPeriodMark) + Number(secondPeriodMark)) / 2
-          : hasSecondPeriod ? Number(secondPeriodMark) / 2 : hasFirstPeriod ? Number(firstPeriodMark) / 2 : null;
-        const mark = full
-          ? (fullReportAverage !== null ? Number(fullReportAverage.toFixed(2)) : (value.average ?? value.avg ?? '—'))
-          : (value[resultMode] ?? value.mark ?? value.grade ?? '—');
-        return `${key}: ${mark}`;
+        if (full) {
+          const preparedGrade = value.average_grade ?? value.full_grade ?? value.grade;
+          if (isGrade(preparedGrade)) grade = String(preparedGrade).toUpperCase();
+          else if (isGrade(value.average)) grade = String(value.average).toUpperCase();
+        } else {
+          const periodGrade = value[resultMode];
+          const candidate = isGrade(value.grade) ? value.grade
+            : isGrade(periodGrade) ? periodGrade
+            : isGrade(value.mark) ? value.mark : null;
+          if (candidate) grade = String(candidate).toUpperCase();
+        }
+      } else if (isGrade(value)) {
+        grade = value.trim().toUpperCase();
       }
-      return `${key}: ${value}`;
+      return `${subjectName}: ${grade}`;
     }).join(', ');
   };
   return <div className="results-table-wrapper">
