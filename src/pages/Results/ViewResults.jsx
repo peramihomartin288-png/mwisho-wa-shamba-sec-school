@@ -7,100 +7,68 @@ import './Results.css';
 function ViewResults() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { examInfo } = useParams(); 
-
+  const { examInfo } = useParams();
   const [results, setResults] = useState([]);
   const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
-  
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
 
   useEffect(() => {
-    if (!examInfo) {
-      navigate('/matokeo');
-      return;
-    }
-
+    if (!examInfo) { navigate('/matokeo'); return; }
+    let alive = true;
     const fetchResults = async () => {
       setLoading(true);
       let query;
-      const isAllYears = examInfo.startsWith('zote-');
-
-      if (examInfo.includes('csee') || examInfo.includes('ftna') || isAllYears) {
-        // NECTA
-        const type = isAllYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
-        
-        query = supabase.from('results_necta').select('*')
-          .ilike('exam_type', type)
-          .order('year', { ascending: false })
-          .order('exam_number', { ascending: true });
-
-        if (!isAllYears) {
+      const allYears = examInfo.startsWith('zote-');
+      const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
+      let mode = '';
+      if (necta) {
+        const type = allYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
+        query = supabase.from('results_necta').select('*').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
+        if (!allYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
-          
-          const { data: centre } = await supabase.from('exam_centres')
-            .select('*')
-            .eq('school_number', 'S3375')
-            .eq('exam_type', type)
-            .eq('year', year)
-            .single();
-          if (centre) setCentreData(centre);
+          const { data: centre } = await supabase.from('exam_centres').select('*').eq('school_number', 'S3375').eq('exam_type', type).eq('year', year).single();
+          if (centre && alive) setCentreData(centre);
         }
-
-        if (examNumber && searchType === 'number') {
-          query = query.eq('exam_number', examNumber);
-        }
-
+        if (examNumber && searchType === 'number') query = query.eq('exam_number', examNumber);
       } else {
-        // SHULE: URL ipo kama 2024midterm-form1
-        const parts = examInfo.split('-'); 
-        const yearAndType = parts[0]; // "2024midterm"
-        const formPart = parts[1]; // "form1"
-
-        const year = yearAndType.substring(0, 4);
-        const type = yearAndType.substring(4); // "midterm"
-        const form = formPart.replace('form', 'Form '); // "Form 1"
-
-        // TUMEBADILISHA .eq KUWA .ilike KWA AJILI YA exam_type
-        query = supabase.from('results_school').select('*')
-          .ilike('exam_type', type) 
-          .eq('form', form)
-          .eq('year', year)
-          .order('student_number', { ascending: true });
-
-        if (searchQuery && searchType === 'number') {
-          query = query.eq('student_number', searchQuery);
-        } else if (searchQuery && searchType === 'list') {
-          query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
-        }
+        const [yearType, formPart] = examInfo.split('-');
+        const year = yearType.substring(0, 4);
+        mode = yearType.substring(4).toLowerCase();
+        const form = formPart.replace('form', 'Form ');
+        const terminal = ['march', 'june', 'fullterminal'].includes(mode);
+        query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('*').eq('form', form).eq('year', year);
+        if (mode === 'march') query = query.eq('march_published', true);
+        else if (mode === 'june') query = query.eq('june_published', true);
+        else if (mode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
+        else if (mode === 'october') query = query.eq('october_published', true);
+        else if (mode === 'december') query = query.eq('december_published', true);
+        else if (mode === 'fullannual') query = query.eq('october_published', true).eq('december_published', true);
+        else { if (alive) { setResults([]); setLoading(false); } return; }
+        query = query.order('student_number', { ascending: true });
+        if (searchQuery && searchType === 'number') query = query.eq('student_number', searchQuery);
+        else if (searchQuery && searchType === 'list') query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
       }
-
       const { data } = await query;
-      if (data) setResults(data);
-      setLoading(false);
+      if (alive) { setResults(data || []); setLoading(false); }
     };
-
     fetchResults();
+    return () => { alive = false; };
   }, [examInfo, searchType, searchQuery, examNumber, navigate]);
 
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
-  const displayYear = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
+  const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
+  const mode = examInfo && !isNecta ? examInfo.split('-')[0].substring(4) : '';
+  const labels = { march: 'Midterm (Machi)', june: 'Terminal (Juni)', fullterminal: 'Full Terminal', october: 'Midannual (Oktoba)', december: 'Annual (Desemba)', fullannual: 'Full Annual' };
 
-  return (
-    <div className="results-container" style={{ paddingTop: '20px' }}>
-      <button className="back-btn" onClick={() => navigate('/matokeo')}>
-        ← Rudi kwenye Utafutaji
-      </button>
-      
-      <div className="results-header-info" style={{ marginBottom: '20px', background: '#002b5e', color: 'white', padding: '15px', borderRadius: '8px' }}>
-        <h2>{isNecta ? `Matokeo ya NECTA` : `Matokeo ya Shule`}</h2>
-        <p>Mwaka: {displayYear} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
-      </div>
-
-      <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} />
+  return <div className="results-container" style={{ paddingTop: '20px' }}>
+    <button className="back-btn" onClick={() => navigate('/matokeo')}>← Rudi kwenye Utafutaji</button>
+    <div className="results-header-info" style={{ marginBottom: '20px', background: '#002b5e', color: 'white', padding: '15px', borderRadius: '8px' }}>
+      <h2>{isNecta ? 'Matokeo ya NECTA' : `Matokeo ya Shule — ${labels[mode] || ''}`}</h2>
+      <p>Mwaka: {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
-  );
+    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} />
+  </div>;
 }
-
 export default ViewResults;
