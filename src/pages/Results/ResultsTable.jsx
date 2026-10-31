@@ -4,11 +4,17 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
   const showSummary = searchType === 'list';
   const full = resultMode === 'fullterminal' || resultMode === 'fullannual';
   const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
+  const gpaValues = [];
   results.forEach(r => {
     const sex = r.sex?.toUpperCase() === 'F' ? 'F' : 'M';
-    const division = ['I','II','III','IV','0'].includes(r.division) ? r.division : '0';
+    const division = ['I','II','III','IV','0'].includes(String(r.division || '').trim()) ? String(r.division).trim() : '0';
     summary[sex][division]++;
+    const gpa = Number(r.gpa);
+    if (r.gpa !== null && r.gpa !== undefined && r.gpa !== '' && Number.isFinite(gpa)) gpaValues.push(gpa);
   });
+  const totalGpa = gpaValues.length
+    ? (gpaValues.reduce((sum, value) => sum + value, 0) / gpaValues.length).toFixed(2)
+    : '—';
   const order = ["CIV", "HIST", "GEO", "ED/KISLAMU", "B/KNOWL", "KISW", "ENGL", "LIT ENG", "PHY", "CHEM", "BIO", "B/MATH"];
   const subjectText = subjects => {
     if (!subjects) return 'Hakuna';
@@ -29,6 +35,18 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
       <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
       <p><strong>Jumla ya Waliofaulu:</strong> {centreData.total_passed}</p><p><strong>GPA ya Shule:</strong> {centreData.centre_gpa}</p>
     </div>}
+    {showSummary && category === 'SHULE' && <section className="overall-performance" style={{ background: '#f8f9fa', padding: '18px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
+      <h3 style={{ marginTop: 0, color: '#002b5e' }}>MUHTASARI WA GPA NA DIVISION</h3>
+      <p><strong>GPA ya Jumla:</strong> {totalGpa}</p>
+      <div className="table-scroll"><table className="results-table summary-table">
+        <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th><th>JUMLA</th></tr></thead>
+        <tbody>
+          <tr><td>ME (M)</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td><td>{Object.values(summary.M).reduce((a, b) => a + b, 0)}</td></tr>
+          <tr><td>KE (F)</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td><td>{Object.values(summary.F).reduce((a, b) => a + b, 0)}</td></tr>
+          <tr><td>JUMLA</td><td>{summary.F.I + summary.M.I}</td><td>{summary.F.II + summary.M.II}</td><td>{summary.F.III + summary.M.III}</td><td>{summary.F.IV + summary.M.IV}</td><td>{summary.F['0'] + summary.M['0']}</td><td>{results.length}</td></tr>
+        </tbody>
+      </table></div>
+    </section>}
     {showSummary && category === 'NECTA' && <><h3>MUHTASARI WA DIVISION (DIVISION PERFORMANCE SUMMARY)</h3><div className="table-scroll"><table className="results-table summary-table">
       <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th></tr></thead>
       <tbody>
