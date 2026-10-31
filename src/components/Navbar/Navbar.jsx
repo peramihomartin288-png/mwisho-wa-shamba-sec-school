@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import './Navbar.css';
 
-export default function Navbar({ toggleSidebar }) {
+export default function Navbar({ toggleSidebar, showMenu = true }) {
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -17,9 +17,7 @@ export default function Navbar({ toggleSidebar }) {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        <button className="menu-btn" onClick={toggleSidebar}>
-          ☰
-        </button>
+        {showMenu && <button className="menu-btn" onClick={toggleSidebar}>☰</button>}
         <img src="/logo.png" alt="Logo" className="navbar-logo" />
         <h1 className="navbar-title">Mwisho wa Shamba sec school</h1>
       </div>
