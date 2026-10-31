@@ -16,7 +16,7 @@ import Footer from './components/Footer/Footer';
 function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const isStudentResultView = /^\\/matokeo\\/(necta|shule)\\/view\\//.test(location.pathname);
+  const isStudentResultView = /^\/matokeo\/(necta|shule)\/view\//.test(location.pathname);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
