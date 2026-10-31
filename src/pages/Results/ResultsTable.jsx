@@ -33,31 +33,32 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
       try { subjects = typeof subjects.raw === 'string' ? JSON.parse(subjects.raw) : subjects.raw; }
       catch { return String(subjects.raw); }
     }
-    if (typeof subjects !== 'object' || Array.isArray(subjects)) return String(subjects);
+    const gradeFor = value => {
+      if (value && typeof value === 'object') {
+        const candidates = full
+          ? [value.average_grade, value.full_grade, value.fullterminal_grade, value.fullannual_grade, value.grade]
+          : [value[`${resultMode}_grade`], value[resultMode], value.grade, value.mark];
+        const grade = candidates.find(isGrade);
+        return grade ? grade.trim().toUpperCase() : '—';
+      }
+      return isGrade(value) ? value.trim().toUpperCase() : '—';
+    };
+    if (Array.isArray(subjects)) {
+      return subjects.map((item, index) => {
+        if (!item || typeof item !== 'object') return null;
+        const subjectName = item.subject || item.name || `Somo ${index + 1}`;
+        return `${subjectName}: ${gradeFor(item)}`;
+      }).filter(Boolean).join(', ') || 'Hakuna';
+    }
+    if (typeof subjects !== 'object') return 'Hakuna';
     const keys = [...order.filter(k => k in subjects), ...Object.keys(subjects).filter(k => !order.includes(k))];
     return keys.map(key => {
       const value = subjects[key];
       const subjectName = value && typeof value === 'object'
-        ? (value.subject || subjectNames[key] || key)
+        ? (value.subject || value.name || subjectNames[key] || key)
         : (subjectNames[key] || key);
-      let grade = '—';
-      if (value && typeof value === 'object') {
-        if (full) {
-          const preparedGrade = value.average_grade ?? value.full_grade ?? value.grade;
-          if (isGrade(preparedGrade)) grade = String(preparedGrade).toUpperCase();
-          else if (isGrade(value.average)) grade = String(value.average).toUpperCase();
-        } else {
-          const periodGrade = value[resultMode];
-          const candidate = isGrade(value.grade) ? value.grade
-            : isGrade(periodGrade) ? periodGrade
-            : isGrade(value.mark) ? value.mark : null;
-          if (candidate) grade = String(candidate).toUpperCase();
-        }
-      } else if (isGrade(value)) {
-        grade = value.trim().toUpperCase();
-      }
-      return `${subjectName}: ${grade}`;
-    }).join(', ');
+      return `${subjectName}: ${gradeFor(value)}`;
+    }).join(', ') || 'Hakuna';
   };
   return <div className="results-table-wrapper">
     {showSummary && category === 'NECTA' && centreData && <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
