@@ -22,6 +22,7 @@ function ViewResults() {
       const allYears = examInfo.startsWith('zote-');
       const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
       let mode = '';
+      let customLabel = '';
       if (necta) {
         const type = allYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
         query = supabase.from('results_necta').select('*').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
@@ -37,16 +38,22 @@ function ViewResults() {
         const year = yearType.substring(0, 4);
         mode = yearType.substring(4).toLowerCase();
         const form = formPart.replace('form', 'Form ');
-        const terminal = ['march', 'june', 'fullterminal'].includes(mode);
-        query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('*').eq('form', form).eq('year', year);
-        if (mode === 'march') query = query.eq('march_published', true);
-        else if (mode === 'june') query = query.eq('june_published', true);
-        else if (mode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
-        else if (mode === 'october') query = query.eq('october_published', true);
-        else if (mode === 'december') query = query.eq('december_published', true);
-        else if (mode === 'fullannual') query = query.eq('october_published', true).eq('december_published', true);
-        else { if (alive) { setResults([]); setLoading(false); } return; }
-        query = query.order('student_number', { ascending: true });
+        if (mode.startsWith('x')) {
+          customLabel = decodeURIComponent(mode.substring(1));
+          query = supabase.from('results_school').select('*').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
+          query = query.order('student_number', { ascending: true });
+        } else {
+          const terminal = ['march', 'june', 'fullterminal'].includes(mode);
+          query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('*').eq('form', form).eq('year', year);
+          if (mode === 'march') query = query.eq('march_published', true);
+          else if (mode === 'june') query = query.eq('june_published', true);
+          else if (mode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
+          else if (mode === 'october') query = query.eq('october_published', true);
+          else if (mode === 'december') query = query.eq('december_published', true);
+          else if (mode === 'fullannual') query = query.eq('october_published', true).eq('december_published', true);
+          else { if (alive) { setResults([]); setLoading(false); } return; }
+          query = query.order('student_number', { ascending: true });
+        }
         if (searchQuery && searchType === 'number') query = query.eq('student_number', searchQuery);
         else if (searchQuery && searchType === 'list') query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
       }
@@ -59,13 +66,16 @@ function ViewResults() {
 
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
   const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
-  const mode = examInfo && !isNecta ? examInfo.split('-')[0].substring(4) : '';
+  const rawMode = examInfo && !isNecta ? examInfo.split('-')[0].substring(4) : '';
+  const isCustom = rawMode.startsWith('x');
+  const mode = isCustom ? 'custom' : rawMode;
+  const customLabel = isCustom ? decodeURIComponent(rawMode.substring(1)) : '';
   const labels = { march: 'Midterm (Machi)', june: 'Terminal (Juni)', fullterminal: 'Full Terminal', october: 'Midannual (Oktoba)', december: 'Annual (Desemba)', fullannual: 'Full Annual' };
 
   return <div className="results-container" style={{ paddingTop: '20px' }}>
     <button className="back-btn" onClick={() => navigate('/matokeo')}>← Rudi kwenye Utafutaji</button>
     <div className="results-header-info" style={{ marginBottom: '20px', background: '#002b5e', color: 'white', padding: '15px', borderRadius: '8px' }}>
-      <h2>{isNecta ? 'Matokeo ya NECTA' : `Matokeo ya Shule — ${labels[mode] || ''}`}</h2>
+      <h2>{isNecta ? 'Matokeo ya NECTA' : `Matokeo ya Shule — ${isCustom ? customLabel : (labels[mode] || '')}`}</h2>
       <p>Mwaka: {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
     <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} />
