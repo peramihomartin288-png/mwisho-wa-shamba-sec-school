@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import useWindowSize from './hooks/useWindowSize';
 import './App.css';
 import Home from './pages/Home/Home';
 import About from './pages/About/About';
