@@ -24,13 +24,15 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     return keys.map(key => {
       const value = subjects[key];
       if (value && typeof value === 'object') {
-        const hasMarch = value.march !== null && value.march !== undefined && value.march !== '' && Number.isFinite(Number(value.march));
-        const hasJune = value.june !== null && value.june !== undefined && value.june !== '' && Number.isFinite(Number(value.june));
-        const terminalAverage = hasMarch && hasJune
-          ? (Number(value.march) + Number(value.june)) / 2
-          : hasJune ? Number(value.june) / 2 : hasMarch ? Number(value.march) : null;
+        const firstPeriodMark = resultMode === 'fullannual' ? value.october : value.march;
+        const secondPeriodMark = resultMode === 'fullannual' ? value.december : value.june;
+        const hasFirstPeriod = firstPeriodMark !== null && firstPeriodMark !== undefined && firstPeriodMark !== '' && Number.isFinite(Number(firstPeriodMark));
+        const hasSecondPeriod = secondPeriodMark !== null && secondPeriodMark !== undefined && secondPeriodMark !== '' && Number.isFinite(Number(secondPeriodMark));
+        const fullReportAverage = hasFirstPeriod && hasSecondPeriod
+          ? (Number(firstPeriodMark) + Number(secondPeriodMark)) / 2
+          : hasSecondPeriod ? Number(secondPeriodMark) / 2 : hasFirstPeriod ? Number(firstPeriodMark) : null;
         const mark = full
-          ? (terminalAverage !== null ? Number(terminalAverage.toFixed(2)) : (value.average ?? value.avg ?? '—'))
+          ? (fullReportAverage !== null ? Number(fullReportAverage.toFixed(2)) : (value.average ?? value.avg ?? '—'))
           : (value[resultMode] ?? value.mark ?? value.grade ?? '—');
         return `${key}: ${mark}`;
       }
