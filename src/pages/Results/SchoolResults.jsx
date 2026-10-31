@@ -101,7 +101,7 @@ function SchoolResults() {
       setErrorMsg('Hakuna matokeo yaliyopatikana kwa chaguo uliloweka.');
       return;
     }
-    const formSlug = form.toLowerCase().replace(/\\s+/g, '');
+    const formSlug = form.toLowerCase().replace(/\s+/g, '');
     const typeSlug = customExamType
       ? `x${encodeURIComponent(customExamType).replace(/-/g, '%2D')}`
       : examType;
