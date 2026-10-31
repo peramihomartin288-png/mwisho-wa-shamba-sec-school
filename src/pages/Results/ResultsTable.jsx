@@ -39,12 +39,12 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     <h3>ORODHA YA MATOKEO (WANAFUNZI)</h3><div className="table-scroll"><table className="results-table main-table">
       <thead><tr>{category === 'SHULE' && <th>JINA</th>}<th>NAMBA</th><th>JINSIA</th>
         {category === 'NECTA' && <><th>JUMLA</th><th>DIV</th></>}
-        {category === 'SHULE' && <>{full && <th>GPA</th>}<th>DIVISION</th></>}
+        {category === 'SHULE' && <>{full && <th>GPA</th>}<th className="division-heading">DIVISION</th></>}
         <th>MASOMO (DETAILED SUBJECTS)</th></tr></thead>
       <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
         {category === 'SHULE' && <td>{r.student_name}</td>}<td>{r.student_number || r.exam_number}</td><td>{r.sex}</td>
         {category === 'NECTA' && <><td>{r.points}</td><td>{r.division}</td></>}
-        {category === 'SHULE' && <>{full && <td>{r.gpa ?? '—'}</td>}<td>{r.division ?? '—'}</td></>}
+        {category === 'SHULE' && <>{full && <td>{r.gpa ?? '—'}</td>}<td className="division-cell">{r.division || '—'}</td></>}
         <td className="subjects-cell">{subjectText(r.subjects)}</td>
       </tr>)}</tbody>
     </table></div>
