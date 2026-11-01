@@ -2,6 +2,33 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import './Home.css';
 
+const getVideoEmbedUrl = (url = '') => {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtu.be')) return 'https://www.youtube.com/embed/' + parsed.pathname.slice(1);
+    if (parsed.hostname.includes('youtube.com')) {
+      const id = parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1];
+      return id ? 'https://www.youtube.com/embed/' + id : null;
+    }
+    if (parsed.hostname.includes('vimeo.com')) {
+      const id = parsed.pathname.split('/').filter(Boolean).pop();
+      return id ? 'https://player.vimeo.com/video/' + id : null;
+    }
+  } catch { return null; }
+  return null;
+};
+const isVideoUrl = (url = '') => /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(url) || !!getVideoEmbedUrl(url);
+const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)/i.test(url) || /images\.unsplash\.com|ucarecdn\.com/i.test(url);
+const MediaPreview = ({ url, title = 'Media' }) => {
+  if (!url) return null;
+  const embedUrl = getVideoEmbedUrl(url);
+  if (embedUrl) return <div className="media-frame"><iframe src={embedUrl} title={title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>;
+  if (isVideoUrl(url)) return <div className="media-frame"><video src={url} controls playsInline preload="metadata">Browser yako haiwezi kucheza video hii.</video></div>;
+  if (isImageUrl(url)) return <a href={url} target="_blank" rel="noreferrer"><img className="media-image" src={url} alt={title} loading="lazy" /></a>;
+  return <a href={url} target="_blank" rel="noreferrer">Fungua kiambatisho</a>;
+};
+
+
 function Home() {
   const [settings, setSettings] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
@@ -93,6 +120,7 @@ function Home() {
               <div key={ann.id} className="card">
                 <h3>{ann.title}</h3>
                 <p>{ann.content}</p>
+                {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} />}
                 <small className="date-text">{new Date(ann.created_at).toLocaleDateString('sw-TZ')}</small>
               </div>
             ))}
@@ -113,6 +141,7 @@ function Home() {
               <div key={evt.id} className="card">
                 <h3>{evt.title}</h3>
                 <p>{evt.description}</p>
+                {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} />}
                 <small className="date-text">Tarehe: {evt.event_date}</small>
               </div>
             ))}
