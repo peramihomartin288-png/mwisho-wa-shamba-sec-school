@@ -39,8 +39,11 @@
 .teacher-image img, .teacher-image .placeholder-img {
   width: 80px;
   height: 80px;
+  flex: 0 0 80px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #f1f5f9;
   border: 2px solid #002b5e;
 }
 
@@ -127,7 +130,9 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #f1f5f9;
   border: 4px solid white;
   margin-bottom: 15px;
 }
