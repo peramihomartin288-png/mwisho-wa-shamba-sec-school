@@ -41,7 +41,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         const grade = candidates.find(isGrade);
         return grade ? grade.trim().toUpperCase() : '—';
       }
-      return isGrade(value) ? value.trim().toUpperCase() : '—';
+      if (typeof value === 'string' && /^\\s*[A-F]\\s*\\|/.test(value)) return value.split('|')[0].trim().toUpperCase() + ' (' + value.split('|').slice(1).join('|').trim() + ')';\n      return isGrade(value) ? value.trim().toUpperCase() : '—';
     };
     if (Array.isArray(subjects)) {
       return subjects.map((item, index) => {
@@ -90,7 +90,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         {category === 'SHULE' && <>{full && <th>GPA</th>}<th className="division-heading">DIVISION</th></>}
         <th>MASOMO (DETAILED SUBJECTS)</th></tr></thead>
       <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
-        {category === 'SHULE' && <td>{r.student_name}</td>}<td>{r.student_number || r.exam_number}</td><td>{r.sex}</td>
+        {category === 'SHULE' && <td>{r.student_name}</td>}<td>{r.student_number || r.exam_number || '—'}</td><td>{r.sex}</td>
         {category === 'NECTA' && <><td>{r.points}</td><td>{r.division}</td></>}
         {category === 'SHULE' && <>{full && <td>{r.gpa ?? '—'}</td>}<td className="division-cell">{r.division || '—'}</td></>}
         <td className="subjects-cell">{subjectText(r.subjects)}</td>
