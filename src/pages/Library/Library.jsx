@@ -25,9 +25,9 @@ const isImageUrl = (url = "") => {
   return /\.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?)($|\?)/i.test(lowerUrl);
 };
 
-const MediaPreview = ({ url, title = "Media" }) => {
+const MediaPreview = ({ url, title = "Media", fileType = "" }) => {
   if (!url) return null;
-  if (url.toLowerCase().includes(".pdf") || url.toLowerCase().includes("/pdf")) {
+  if (fileType.toLowerCase() === "pdf" || url.toLowerCase().includes(".pdf") || url.toLowerCase().includes("/pdf")) {
     return <div style={{ marginTop: "12px", width: "100%", height: "500px" }}><iframe src={url} title={title} style={{ width: "100%", height: "100%", border: "none", borderRadius: "12px" }} /></div>;
   }
   const embedUrl = getVideoEmbedUrl(url);
@@ -134,7 +134,7 @@ function Library() {
                 <h3>{file.title}</h3>
                 <p>{file.form} | {file.subject} | {file.file_type}</p>
               </div>
-              {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url) ? <MediaPreview url={file.file_url} title={file.title} /> : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download>Pakua</a>}
+              {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url) ? <MediaPreview url={file.file_url} title={file.title} fileType={file.file_type} /> : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download>Pakua</a>}
             </div>
           ))}
         </div>
