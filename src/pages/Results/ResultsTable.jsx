@@ -41,7 +41,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         const grade = candidates.find(isGrade);
         return grade ? grade.trim().toUpperCase() : '—';
       }
-      if (typeof value === 'string' && /^\\s*[A-F]\\s*\\|/.test(value)) return value.split('|')[0].trim().toUpperCase() + ' (' + value.split('|').slice(1).join('|').trim() + ')';\n      return isGrade(value) ? value.trim().toUpperCase() : '—';
+      if (typeof value === 'string' && /^\\s*([A-F]|—)\\s*\\|/.test(value)) return value.split('|')[0].trim().toUpperCase() + ' (' + value.split('|').slice(1).join('|').trim() + ')';\n      return isGrade(value) ? value.trim().toUpperCase() : '—';
     };
     if (Array.isArray(subjects)) {
       return subjects.map((item, index) => {
