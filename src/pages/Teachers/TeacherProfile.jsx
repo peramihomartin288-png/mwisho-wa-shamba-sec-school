@@ -27,7 +27,7 @@ function TeacherProfile() {
       <div className="profile-card">
         <div className="profile-header">
           {teacher.image_url ? (
-            <img src={teacher.image_url} alt={teacher.full_name} className="profile-img" />
+            <img src={teacher.image_url} alt={teacher.full_name} className="profile-img" onError={(e) => e.currentTarget.style.display = "none"} />
           ) : (
             <div className="placeholder-img profile-img">Picha</div>
           )}

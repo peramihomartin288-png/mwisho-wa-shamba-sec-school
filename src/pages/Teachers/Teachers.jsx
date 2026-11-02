@@ -38,7 +38,7 @@ function Teachers() {
             <Link to={`/walimu/${teacher.id}`} key={teacher.id} className="teacher-item">
               <div className="teacher-image">
                 {teacher.image_url ? (
-                  <img src={teacher.image_url} alt={teacher.full_name} />
+                  <img src={teacher.image_url} alt={teacher.full_name} onError={(e) => e.currentTarget.style.display = "none"} />
                 ) : (
                   <div className="placeholder-img">Picha</div>
                 )}
