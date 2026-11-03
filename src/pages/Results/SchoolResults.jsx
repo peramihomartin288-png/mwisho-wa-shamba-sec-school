@@ -97,7 +97,7 @@ function SchoolResults() {
     }
     if (searchType === 'number') q = q.eq('student_number', searchQuery.trim());
     else if (searchQuery.trim()) q = q.or(`student_name.ilike.%${searchQuery.trim()}%,student_number.ilike.%${searchQuery.trim()}%`);
-    const { data, error } = await q.limit(1);
+    const { data, error } = await q.limit(100);
     setSearching(false);
     if (error || !data?.length) {
       setErrorMsg('Hakuna matokeo yaliyopatikana kwa chaguo uliloweka.');

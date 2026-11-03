@@ -56,7 +56,7 @@ function ViewResults() {
           query = query.order('student_number', { ascending: true });
         }
         if (searchQuery && searchType === 'number') query = query.eq('student_number', searchQuery);
-        else if (searchQuery && searchType === 'list') query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
+        else if (searchQuery) query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
       }
       const { data } = await query;
       if (alive) { setResults(data || []); setLoading(false); }

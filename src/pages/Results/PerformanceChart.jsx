@@ -8,14 +8,14 @@ function PerformanceChart() {
 
   useEffect(() => {
     const fetchData = async () => {
+      // Tunavuta data zote za takwimu za shule
       const { data: centres } = await supabase.from('exam_centres').select('*');
 
       if (centres && centres.length > 0) {
-        // 1. Chuja data kwa CSEE na FTNA pekee
-        const cseeCentres = centres.filter(c => (c.exam_type || 'CSEE').toUpperCase() === 'CSEE');
-        const ftnaCentres = centres.filter(c => (c.exam_type || '').toUpperCase() === 'FTNA');
+        // Tunachuja kwa kutumia includes() ili kuepuka matatizo ya herufi kubwa/ndogo
+        const cseeCentres = centres.filter(c => c.exam_type && c.exam_type.toUpperCase().includes('CSEE'));
+        const ftnaCentres = centres.filter(c => c.exam_type && c.exam_type.toUpperCase().includes('FTNA'));
 
-        // Kazi ya kujenga data kwa mtihani husika
         const buildChartData = (dataArray) => {
           const map = {};
           dataArray.forEach(c => {
@@ -25,7 +25,7 @@ function PerformanceChart() {
             map[c.year] = percentage;
           });
 
-          // Chukua miaka iliyopo kwenye map pekee, ipange kuanzia ndogo hadi kubwa
+          // Panga kwa mwaka
           return Object.keys(map).sort().map(year => ({
             year: year,
             percentage: map[year]
@@ -56,8 +56,9 @@ function PerformanceChart() {
     return null;
   };
 
-  // Kumbuka: Tumeongeza width ya chart kuwa kubwa zaidi ili isibanane
-  const chartWidth = Math.max(600, Math.max(cseeData.length, ftnaData.length) * 60);
+  // Tunapanua grafu kulingana na idadi ya miaka ili bars zisibanane
+  const cseeWidth = Math.max(500, cseeData.length * 80);
+  const ftnaWidth = Math.max(500, ftnaData.length * 80);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '40px', marginTop: '40px' }}>
@@ -68,14 +69,12 @@ function PerformanceChart() {
           <h3 style={{ color: '#002b5e', textAlign: 'center', marginBottom: '25px', fontWeight: 'bold', fontSize: '1.2rem' }}>
             📈 Maendeleo ya Ufaulu: CSEE (Form 4)
           </h3>
-          <div style={{ width: '100%', height: 350, overflowX: 'auto', overflowY: 'hidden' }}>
-            <div style={{ width: chartWidth, minWidth: '100%', height: '100%' }}>
-              <ResponsiveContainer>
-                <BarChart data={cseeData} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
+          <div style={{ width: '100%', height: 300, overflowX: 'auto', overflowY: 'hidden' }}>
+            <div style={{ width: cseeWidth, minWidth: '100%', height: '100%' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cseeData} margin={{ top: 30, right: 20, left: 0, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  {/* Tumeongeza nafasi ya maandishi ya X-axis */}
                   <XAxis dataKey="year" tick={{ fill: '#333', fontSize: 12, fontWeight: 'bold' }} dy={10} />
-                  {/* Tumeongeza nafasi ya kushoto kwa asilimia ili zisionekane zimekatika */}
                   <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#333', fontSize: 12 }} width={50} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
                   <Bar dataKey="percentage" radius={[6, 6, 0, 0]} barSize={40}>
@@ -96,10 +95,10 @@ function PerformanceChart() {
           <h3 style={{ color: '#b8860b', textAlign: 'center', marginBottom: '25px', fontWeight: 'bold', fontSize: '1.2rem' }}>
             📈 Maendeleo ya Ufaulu: FTNA (Form 2)
           </h3>
-          <div style={{ width: '100%', height: 350, overflowX: 'auto', overflowY: 'hidden' }}>
-            <div style={{ width: chartWidth, minWidth: '100%', height: '100%' }}>
-              <ResponsiveContainer>
-                <BarChart data={ftnaData} margin={{ top: 20, right: 20, left: 0, bottom: 20 }}>
+          <div style={{ width: '100%', height: 300, overflowX: 'auto', overflowY: 'hidden' }}>
+            <div style={{ width: ftnaWidth, minWidth: '100%', height: '100%' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={ftnaData} margin={{ top: 30, right: 20, left: 0, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="year" tick={{ fill: '#333', fontSize: 12, fontWeight: 'bold' }} dy={10} />
                   <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#333', fontSize: 12 }} width={50} />
