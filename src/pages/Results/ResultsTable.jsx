@@ -17,11 +17,18 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     : '—';
   const order = ["CIV", "HIST", "GEO", "ED/KISLAMU", "B/KNOWL", "KISW", "ENGL", "LIT ENG", "PHY", "CHEM", "BIO", "B/MATH"];
   const subjectNames = {
-    CIV: 'Civics', HIST: 'History', GEO: 'Geography', 'ED/KISLAMU': 'Elimu ya Dini',
-    'B/KNOWL': 'Bible Knowledge', KISW: 'Kiswahili', ENGL: 'English',
-    'LIT ENG': 'Literature in English', PHY: 'Physics', CHEM: 'Chemistry',
-    BIO: 'Biology', 'B/MATH': 'Basic Mathematics', MATH: 'Mathematics',
-    HISABATI: 'Hisabati', KISWAHILI: 'Kiswahili', KIINGEREZA: 'Kiingereza'
+    "HISTORY OF TANZANIA": "H/TZ",
+    "HISTORY (YA KAWAIDA)": "HIST",
+    "BUSINESS STUDIES": "B/STUD",
+    "GEOGRAPHY": "GEO",
+    "KISWAHILI": "KISW",
+    "ENGLISH": "ENGL",
+    "EDK": "EDK",
+    "PHYSICS": "PHY",
+    "CHEMISTRY": "CHEM",
+    "BIOLOGY": "BIO",
+    "BASIC MATHEMATICS": "B/MATH",
+    "CIVICS": "CIV"
   };
   const isGrade = value => typeof value === 'string' && /^[A-F]$/i.test(value.trim());
   const subjectText = subjects => {
@@ -29,38 +36,22 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     if (typeof subjects === 'string') {
       try { subjects = JSON.parse(subjects); } catch { return subjects; }
     }
-    if (subjects.raw) {
-      try { subjects = typeof subjects.raw === 'string' ? JSON.parse(subjects.raw) : subjects.raw; }
-      catch { return String(subjects.raw); }
-    }
-    const gradeFor = value => {
-      if (value && typeof value === 'object') {
-        const candidates = full
-          ? [value.average_grade, value.full_grade, value.fullterminal_grade, value.fullannual_grade, value.grade]
-          : [value[`${resultMode}_grade`], value[resultMode], value.grade, value.mark];
-        const grade = candidates.find(isGrade);
-        return grade ? grade.trim().toUpperCase() : '—';
-      }
-      if (typeof value === 'string' && /^\\s*([A-F]|—)\\s*\\|/.test(value)) return value.split('|')[0].trim().toUpperCase() + ' (' + value.split('|').slice(1).join('|').trim() + ')';
-      return isGrade(value) ? value.trim().toUpperCase() : '—';
-    };
-    if (Array.isArray(subjects)) {
-      return subjects.map((item, index) => {
-        if (!item || typeof item !== 'object') return null;
-        const subjectName = item.subject || item.name || `Somo ${index + 1}`;
-        return `${subjectName}: ${gradeFor(item)}`;
-      }).filter(Boolean).join(', ') || 'Hakuna';
-    }
     if (typeof subjects !== 'object') return 'Hakuna';
+
     const keys = [...order.filter(k => k in subjects), ...Object.keys(subjects).filter(k => !order.includes(k))];
+    
     return keys.map(key => {
       const value = subjects[key];
-      const subjectName = value && typeof value === 'object'
-        ? (value.subject || value.name || subjectNames[key] || key)
-        : (subjectNames[key] || key);
-      return `${subjectName}: ${gradeFor(value)}`;
-    }).join(', ') || 'Hakuna';
+      const abbr = subjectNames[key] || key;
+      
+      if (typeof value === 'string' && value.includes('|')) {
+        const grade = value.split('|')[0].trim();
+        return `${abbr}-${grade}`;
+      }
+      return `${abbr}-${value}`;
+    }).join('. ');
   };
+
   return <div className="results-table-wrapper">
     {showSummary && category === 'NECTA' && centreData && <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
       <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
@@ -88,7 +79,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     <h3>ORODHA YA MATOKEO (WANAFUNZI)</h3><div className="table-scroll"><table className="results-table main-table">
       <thead><tr>{category === 'SHULE' && <th>JINA</th>}<th>NAMBA</th><th>JINSIA</th>
         {category === 'NECTA' && <><th>JUMLA</th><th>DIV</th></>}
-        {category === 'SHULE' && <>{full && <th>GPA</th>}<th className="division-heading">DIVISION</th></>}
+        {category === 'SHULE' && <><th className="division-heading">DIVISION</th></>}
         <th>MASOMO (DETAILED SUBJECTS)</th></tr></thead>
       <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
         {category === 'SHULE' && <td>{r.student_name}</td>}<td>{r.student_number || r.exam_number || '—'}</td><td>{r.sex}</td>
