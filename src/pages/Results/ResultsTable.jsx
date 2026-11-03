@@ -3,11 +3,11 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
   if (!results.length) return <p className="empty-msg">Hakuna matokeo yaliyopatikana.</p>;
   const showSummary = searchType === 'list';
   const full = resultMode === 'fullterminal' || resultMode === 'fullannual';
-  const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0 } };
+  const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0, ABS: 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0, ABS: 0 } };
   const gpaValues = [];
   results.forEach(r => {
     const sex = r.sex?.toUpperCase() === 'F' ? 'F' : 'M';
-    const division = ['I','II','III','IV','0'].includes(String(r.division || '').trim()) ? String(r.division).trim() : '0';
+    const divStr = String(r.division || '').trim().toUpperCase(); const division = ['I','II','III','IV','0'].includes(divStr) ? divStr : (divStr === 'ABS' || divStr === 'INC' ? 'ABS' : '0');
     summary[sex][division]++;
     const gpa = Number(r.gpa);
     if (r.gpa !== null && r.gpa !== undefined && r.gpa !== '' && Number.isFinite(gpa)) gpaValues.push(gpa);
@@ -70,11 +70,11 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
       <h3 style={{ marginTop: 0, color: '#002b5e' }}>MUHTASARI WA GPA NA DIVISION</h3>
       <p><strong>GPA ya Jumla:</strong> {totalGpa}</p>
       <div className="table-scroll"><table className="results-table summary-table">
-        <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th><th>JUMLA</th></tr></thead>
+        <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th><th>ABS</th><th>JUMLA</th></tr></thead>
         <tbody>
-          <tr><td>ME (M)</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td><td>{Object.values(summary.M).reduce((a, b) => a + b, 0)}</td></tr>
-          <tr><td>KE (F)</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td><td>{Object.values(summary.F).reduce((a, b) => a + b, 0)}</td></tr>
-          <tr><td>JUMLA</td><td>{summary.F.I + summary.M.I}</td><td>{summary.F.II + summary.M.II}</td><td>{summary.F.III + summary.M.III}</td><td>{summary.F.IV + summary.M.IV}</td><td>{summary.F['0'] + summary.M['0']}</td><td>{results.length}</td></tr>
+          <tr><td>ME (M)</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td><td>{summary.M.ABS}</td><td>{Object.values(summary.M).reduce((a, b) => a + b, 0)}</td></tr>
+          <tr><td>KE (F)</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td><td>{summary.F.ABS}</td><td>{Object.values(summary.F).reduce((a, b) => a + b, 0)}</td></tr>
+          <tr><td>JUMLA</td><td>{summary.F.I + summary.M.I}</td><td>{summary.F.II + summary.M.II}</td><td>{summary.F.III + summary.M.III}</td><td>{summary.F.IV + summary.M.IV}</td><td>{summary.F['0'] + summary.M['0']}</td><td>{summary.F.ABS + summary.M.ABS}</td><td>{results.length}</td></tr>
         </tbody>
       </table></div>
     </section>}
