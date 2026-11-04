@@ -7,7 +7,7 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
       <div className="sidebar-header">
         <button className="close-btn" onClick={toggleSidebar}>✕</button>
         <img src="/logo.png" alt="Logo" className="sidebar-logo" />
-        <h2>Mwisho wa Shamba sec school</h2>
+        <h2>Mwisho wa Shamba Secondary School</h2>
       </div>
       
       <ul className="sidebar-menu">
