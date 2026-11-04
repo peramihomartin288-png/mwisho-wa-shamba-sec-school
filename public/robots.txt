@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mwiseco.us.ci/sitemap.xml
+Sitemap: https://www.mwiseco.us.ci/sitemap.xml
