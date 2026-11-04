@@ -19,7 +19,7 @@ export default function Navbar({ toggleSidebar, showMenu = true }) {
       <div className="navbar-left">
         {showMenu && <button className="menu-btn" onClick={toggleSidebar}>☰</button>}
         <img src="/logo.png" alt="Logo" className="navbar-logo" />
-        <h1 className="navbar-title">Mwisho wa Shamba sec school</h1>
+        <h1 className="navbar-title">Mwisho wa Shamba Secondary School</h1>
       </div>
       
       <div className="navbar-right">
