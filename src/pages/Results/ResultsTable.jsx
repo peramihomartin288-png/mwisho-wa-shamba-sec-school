@@ -67,10 +67,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     });
   });
   const subjectPerformance = Object.entries(subjectStats)
-    .sort(([a], [b]) => {
-      const ai = order.indexOf(a), bi = order.indexOf(b);
-      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b);
-    })
+    .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, stats]) => {
       const gpa = stats.points.length
         ? stats.points.reduce((sum, point) => sum + point, 0) / stats.points.length
