@@ -84,7 +84,6 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
   };
 
   const total = key => summary.F[key] + summary.M[key];
-  const countTotal = sex => Object.values(summary[sex]).reduce((a, b) => a + b, 0);
   const candidateName = r => category === 'SHULE' ? r.student_name : (r.student_name || '');
   const candidateNumber = r => r.student_number || r.exam_number || '—';
   const candidatePoints = r => r.points ?? r.total_points ?? '—';
