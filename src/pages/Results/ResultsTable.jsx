@@ -79,6 +79,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         : gpa <= 4.5 ? 'D (Satisfactory)' : 'F (Fail)';
       return { name, ...stats, gpa: gpa === null ? '—' : gpa.toFixed(4), competency };
     });
+  const total = key => summary.F[key] + summary.M[key];
   const registered = results.length;
   const absent = summary.F.ABS + summary.M.ABS;
   const sat = registered - absent;
@@ -132,7 +133,6 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     }).join('. ');
   };
 
-  const total = key => summary.F[key] + summary.M[key];
   const candidateName = r => category === 'SHULE' ? r.student_name : (r.student_name || '');
   const candidateNumber = r => r.student_number || r.exam_number || '—';
   const candidatePoints = r => r.points ?? r.total_points ?? '—';
