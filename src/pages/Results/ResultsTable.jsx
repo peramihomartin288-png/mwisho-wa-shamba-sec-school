@@ -43,6 +43,58 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     ? (gpaValues.reduce((sum, value) => sum + value, 0) / gpaValues.length).toFixed(2)
     : '—';
 
+  const parseSubjects = value => {
+    if (!value) return {};
+    if (typeof value === 'string') {
+      try { return JSON.parse(value); } catch { return {}; }
+    }
+    return typeof value === 'object' && !Array.isArray(value) ? value : {};
+  };
+  const gradePoints = { A: 1, B: 2, C: 3, D: 4, F: 5 };
+  const subjectStats = {};
+  results.forEach(student => {
+    Object.entries(parseSubjects(student.subjects)).forEach(([name, raw]) => {
+      const rawValue = String(raw ?? '').trim();
+      if (!rawValue || rawValue === '—' || rawValue.toUpperCase() === 'ABS') return;
+      const grade = rawValue.split('|')[0].trim().toUpperCase();
+      if (!subjectStats[name]) subjectStats[name] = { sat: 0, clean: 0, pass: 0, points: [] };
+      subjectStats[name].sat += 1;
+      if (gradePoints[grade]) {
+        subjectStats[name].clean += 1;
+        if (grade !== 'F') subjectStats[name].pass += 1;
+        subjectStats[name].points.push(gradePoints[grade]);
+      }
+    });
+  });
+  const subjectPerformance = Object.entries(subjectStats)
+    .sort(([a], [b]) => {
+      const ai = order.indexOf(a), bi = order.indexOf(b);
+      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b);
+    })
+    .map(([name, stats]) => {
+      const gpa = stats.points.length
+        ? stats.points.reduce((sum, point) => sum + point, 0) / stats.points.length
+        : null;
+      const competency = gpa === null ? 'N/A'
+        : gpa <= 1.5 ? 'A (Excellent)'
+        : gpa <= 2.5 ? 'B (Very Good)'
+        : gpa <= 3.5 ? 'C (Good)'
+        : gpa <= 4.5 ? 'D (Satisfactory)' : 'F (Fail)';
+      return { name, ...stats, gpa: gpa === null ? '—' : gpa.toFixed(4), competency };
+    });
+  const registered = results.length;
+  const absent = summary.F.ABS + summary.M.ABS;
+  const sat = registered - absent;
+  const clean = results.filter(r => ['I','II','III','IV','0'].includes(String(r.division || '').trim().toUpperCase())).length;
+  const passed = total('I') + total('II') + total('III') + total('IV');
+  const centreGpa = centreData?.centre_gpa ?? totalGpa;
+  const overallGrade = centreData?.grade || (centreGpa !== '—'
+    ? Number(centreGpa) <= 2.0 ? 'A (Excellent)'
+    : Number(centreGpa) <= 3.0 ? 'B (Very Good)'
+    : Number(centreGpa) <= 3.5 ? 'C (Good)'
+    : Number(centreGpa) <= 4.0 ? 'D (Satisfactory)' : 'F (Fail)'
+    : '—');
+
   const order = [
     "HISTORY OF TANZANIA", "HISTORY (YA KAWAIDA)", "BUSINESS STUDIES", "GEOGRAPHY", 
     "KISWAHILI", "ENGLISH", "EDK", "PHYSICS", "CHEMISTRY", "BIOLOGY", "BASIC MATHEMATICS", "CIVICS"
@@ -124,16 +176,26 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
 
     {showSummary && <section className="necta-overall-performance">
       <h3>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
-      <table className="results-table summary-table"><tbody>
-        <tr><th>REGISTERED CANDIDATES</th><td>{results.length}</td></tr>
-        <tr><th>DIVISION I</th><td>{total('I')}</td></tr>
-        <tr><th>DIVISION II</th><td>{total('II')}</td></tr>
-        <tr><th>DIVISION III</th><td>{total('III')}</td></tr>
-        <tr><th>DIVISION IV</th><td>{total('IV')}</td></tr>
-        <tr><th>DIVISION 0</th><td>{total('0')}</td></tr>
-        <tr><th>ABSENT / INCOMPLETE</th><td>{summary.F.ABS + summary.M.ABS}</td></tr>
-        <tr><th>AVERAGE GPA</th><td>{totalGpa}</td></tr>
-      </tbody></table>
+      <div className="table-scroll"><table className="results-table summary-table"><tbody>
+        <tr><th>EXAMINATION CENTRE REGION</th><td>{centreData?.region || '—'}</td></tr>
+        <tr><th>TOTAL REGISTERED CANDIDATES</th><td>{registered}</td></tr>
+        <tr><th>TOTAL PASSED CANDIDATES</th><td>{passed}</td></tr>
+        <tr><th>EXAMINATION CENTRE GPA</th><td>{centreGpa} &nbsp; {overallGrade}</td></tr>
+      </tbody></table></div>
+
+      <h3>EXAMINATION CENTRE DIVISION PERFORMANCE</h3>
+      <div className="table-scroll"><table className="results-table summary-table performance-wide-table">
+        <thead><tr><th>REGIST</th><th>ABSENT</th><th>SAT</th><th>WITHHELD</th><th>NO-CA</th><th>CLEAN</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th></tr></thead>
+        <tbody><tr><td>{registered}</td><td>{absent}</td><td>{sat}</td><td>—</td><td>—</td><td>{clean}</td><td>{total('I')}</td><td>{total('II')}</td><td>{total('III')}</td><td>{total('IV')}</td><td>{total('0')}</td></tr></tbody>
+      </table></div>
+
+      <h3>EXAMINATION CENTRE SUBJECTS PERFORMANCE</h3>
+      <div className="table-scroll"><table className="results-table summary-table subjects-performance-table">
+        <thead><tr><th>CODE</th><th>SUBJECT NAME</th><th>REG</th><th>SAT</th><th>NO-CA</th><th>W/HD</th><th>CLEAN</th><th>PASS</th><th>GPA</th><th>COMPETENCY LEVEL</th></tr></thead>
+        <tbody>{subjectPerformance.map(subject => <tr key={subject.name}>
+          <td>—</td><td>{subjectNames[subject.name] || subject.name}</td><td>{registered}</td><td>{subject.sat}</td><td>—</td><td>—</td><td>{subject.clean}</td><td>{subject.pass}</td><td>{subject.gpa}</td><td>{subject.competency}</td>
+        </tr>)}</tbody>
+      </table></div>
     </section>}
   </div>;
 }
