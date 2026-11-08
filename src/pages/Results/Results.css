@@ -286,3 +286,33 @@
   .results-table-wrapper { padding: 20px; }
   .results-container h1 { font-size: 1.8rem; }
 }
+
+/* NECTA-style shared layout for School and NECTA result views */
+.necta-results-view{margin-top:22px;padding:24px;background:#add8e6;border-radius:0;box-shadow:none;color:#241b38;font-family:"Times New Roman",Times,serif}
+.necta-view-heading{margin:0 0 22px;padding:0;text-align:left}
+.necta-view-heading h1{display:block;margin:0 0 14px;padding:0;border:0;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:25px;font-weight:700}
+.necta-view-heading h2{margin:0 0 12px;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:17px;font-weight:700}
+.necta-view-heading p{margin:0;color:#6b087b;font-size:11px;font-weight:700}
+.necta-results-view h3{margin:18px 0 5px;padding:0;border:0;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:12px;font-weight:400}
+.necta-results-view .table-scroll{overflow-x:auto;border:0;border-radius:0}
+.necta-results-view .results-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-family:"Times New Roman",Times,serif;font-size:10px}
+.necta-results-view .results-table th,.necta-results-view .results-table td{border:1px solid #57527d;padding:3px 2px;text-align:center;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}
+.necta-results-view .results-table th{background:#f7f5df;color:#241b38;font-size:10px;text-transform:uppercase;letter-spacing:0;position:static}
+.necta-results-view .summary-table{margin:0 0 20px}
+.necta-results-view .necta-division-summary .summary-table th:first-child,.necta-results-view .necta-division-summary .summary-table td:first-child{width:18%;font-weight:700}
+.necta-results-view .necta-division-summary .summary-table th:not(:first-child),.necta-results-view .necta-division-summary .summary-table td:not(:first-child){width:16.4%;font-variant-numeric:tabular-nums}
+.necta-results-view .main-table th:nth-child(1),.necta-results-view .main-table td:nth-child(1){width:22%;text-align:left}
+.necta-results-view .main-table th:nth-child(2),.necta-results-view .main-table td:nth-child(2){width:6%}
+.necta-results-view .main-table th:nth-child(3),.necta-results-view .main-table td:nth-child(3){width:7%}
+.necta-results-view .main-table th:nth-child(4),.necta-results-view .main-table td:nth-child(4){width:7%}
+.necta-results-view .main-table th:nth-child(5),.necta-results-view .main-table td:nth-child(5){width:58%}
+.necta-results-view .main-table td{background:#fffde8;color:#241b38;font-size:9px}
+.necta-results-view .main-table tr:nth-child(even) td{background:#f8f5dc}
+.necta-results-view .main-table .candidate-number-name strong,.necta-results-view .main-table .candidate-number-name span{display:block;font-weight:400}
+.necta-results-view .main-table .candidate-number-name strong{white-space:nowrap;font-size:9px}
+.necta-results-view .main-table .candidate-number-name span{font-size:8px;text-transform:uppercase}
+.necta-results-view .main-table .subjects-cell{text-align:left!important;font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+.necta-results-view .necta-overall-performance{margin-top:24px}
+.necta-results-view .necta-overall-performance .summary-table th{text-align:left;width:70%}
+.necta-results-view .necta-overall-performance .summary-table td{text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.necta-results-view{padding:10px}.necta-view-heading h1{font-size:20px}.necta-view-heading h2{font-size:14px}.necta-results-view .results-table{font-size:8px}.necta-results-view .results-table th,.necta-results-view .results-table td{padding:2px 1px}.necta-results-view .main-table th:nth-child(1),.necta-results-view .main-table td:nth-child(1){width:24%}.necta-results-view .main-table th:nth-child(5),.necta-results-view .main-table td:nth-child(5){width:54%}}
