@@ -15,7 +15,7 @@ const OPTIONS = {
   MIDANNUAL: [{ value: 'october', label: 'Midannual', desc: 'Matokeo ya mwezi Oktoba', flag: 'october_published' }]
 };
 
-const KNOWN_TYPES = ['terminal', 'midterm', 'march', 'june', 'fullterminal', 'annual', 'midannual', 'october', 'december', 'fullannual'];
+const KNOWN_TYPES = ['terminal', 'midterm', 'march', 'june', 'fullterminal', 'october', 'december', 'fullannual']; // Annual na Midannual pia zinaweza kuwa uploads za results_school
 
 function SchoolResults() {
   const navigate = useNavigate();
