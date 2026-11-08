@@ -316,3 +316,21 @@
 .necta-results-view .necta-overall-performance .summary-table th{text-align:left;width:70%}
 .necta-results-view .necta-overall-performance .summary-table td{text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:768px){.necta-results-view{padding:10px}.necta-view-heading h1{font-size:20px}.necta-view-heading h2{font-size:14px}.necta-results-view .results-table{font-size:8px}.necta-results-view .results-table th,.necta-results-view .results-table td{padding:2px 1px}.necta-results-view .main-table th:nth-child(1),.necta-results-view .main-table td:nth-child(1){width:24%}.necta-results-view .main-table th:nth-child(5),.necta-results-view .main-table td:nth-child(5){width:54%}}
+
+/* Complete NECTA performance summary tables */
+.necta-results-view .performance-wide-table{min-width:760px;table-layout:fixed}
+.necta-results-view .performance-wide-table th,.necta-results-view .performance-wide-table td{font-size:8px;padding:4px 2px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.necta-results-view .performance-wide-table th{font-weight:700}
+.necta-results-view .subjects-performance-table{min-width:900px}
+.necta-results-view .subjects-performance-table th:nth-child(1),.necta-results-view .subjects-performance-table td:nth-child(1){width:6%}
+.necta-results-view .subjects-performance-table th:nth-child(2),.necta-results-view .subjects-performance-table td:nth-child(2){width:23%;text-align:left}
+.necta-results-view .subjects-performance-table th:nth-child(3),.necta-results-view .subjects-performance-table td:nth-child(3),
+.necta-results-view .subjects-performance-table th:nth-child(4),.necta-results-view .subjects-performance-table td:nth-child(4),
+.necta-results-view .subjects-performance-table th:nth-child(5),.necta-results-view .subjects-performance-table td:nth-child(5),
+.necta-results-view .subjects-performance-table th:nth-child(6),.necta-results-view .subjects-performance-table td:nth-child(6),
+.necta-results-view .subjects-performance-table th:nth-child(7),.necta-results-view .subjects-performance-table td:nth-child(7),
+.necta-results-view .subjects-performance-table th:nth-child(8),.necta-results-view .subjects-performance-table td:nth-child(8){width:7%}
+.necta-results-view .subjects-performance-table th:nth-child(9),.necta-results-view .subjects-performance-table td:nth-child(9){width:8%}
+.necta-results-view .subjects-performance-table th:nth-child(10),.necta-results-view .subjects-performance-table td:nth-child(10){width:21%;text-align:left}
+.necta-results-view .necta-overall-performance{page-break-inside:avoid;break-inside:avoid}
+@media print{.necta-results-view .performance-wide-table,.necta-results-view .subjects-performance-table{min-width:0}.necta-results-view .necta-overall-performance{page-break-before:always;break-before:page}}
