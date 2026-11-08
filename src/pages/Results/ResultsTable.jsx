@@ -83,45 +83,59 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     }).join('. ');
   };
 
-  return <div className="results-table-wrapper">
-    {showSummary && category === 'NECTA' && centreData && <div className="overall-performance" style={{ background: '#f8f9fa', padding: '20px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
-      <h3 style={{ marginTop: 0, color: '#002b5e' }}>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
-      <p><strong>Jumla ya Waliofaulu:</strong> {centreData.total_passed}</p><p><strong>GPA ya Shule:</strong> {centreData.centre_gpa}</p>
-    </div>}
-    
-    {showSummary && category === 'SHULE' && <section className="overall-performance" style={{ background: '#f8f9fa', padding: '18px', borderRadius: '10px', marginBottom: '20px', border: '1px solid #ddd' }}>
-      <h3 style={{ marginTop: 0, color: '#002b5e' }}>MUHTASARI WA GPA NA DIVISION</h3>
-      <p><strong>GPA ya Jumla:</strong> {totalGpa}</p>
+  const total = key => summary.F[key] + summary.M[key];
+  const countTotal = sex => Object.values(summary[sex]).reduce((a, b) => a + b, 0);
+  const candidateName = r => category === 'SHULE' ? r.student_name : (r.student_name || '');
+  const candidateNumber = r => r.student_number || r.exam_number || '—';
+  const candidatePoints = r => r.points ?? r.total_points ?? '—';
+
+  return <div className="results-table-wrapper necta-results-view">
+    <header className="necta-view-heading">
+      <h1>{category === 'NECTA' ? 'EXAMINATION RESULTS' : 'SCHOOL EXAMINATION RESULTS'}</h1>
+      <h2>{centreData?.school_name || 'MWISHO WA SHAMBA SECONDARY SCHOOL'}</h2>
+      {centreData?.year && <p>{centreData.year} EXAMINATION</p>}
+    </header>
+
+    {showSummary && <section className="necta-division-summary">
+      <h3>DIVISION PERFORMANCE SUMMARY</h3>
       <div className="table-scroll"><table className="results-table summary-table">
-        <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th><th>ABS</th><th>JUMLA</th></tr></thead>
+        <colgroup><col /><col /><col /><col /><col /><col /></colgroup>
+        <thead><tr><th>SEX</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>0</th></tr></thead>
         <tbody>
-          <tr><td>ME (M)</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td><td>{summary.M.ABS}</td><td>{Object.values(summary.M).reduce((a, b) => a + b, 0)}</td></tr>
-          <tr><td>KE (F)</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td><td>{summary.F.ABS}</td><td>{Object.values(summary.F).reduce((a, b) => a + b, 0)}</td></tr>
-          <tr><td>JUMLA</td><td>{summary.F.I + summary.M.I}</td><td>{summary.F.II + summary.M.II}</td><td>{summary.F.III + summary.M.III}</td><td>{summary.F.IV + summary.M.IV}</td><td>{summary.F['0'] + summary.M['0']}</td><td>{summary.F.ABS + summary.M.ABS}</td><td>{results.length}</td></tr>
+          <tr><td>F</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td></tr>
+          <tr><td>M</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td></tr>
+          <tr><td>T</td><td>{total('I')}</td><td>{total('II')}</td><td>{total('III')}</td><td>{total('IV')}</td><td>{total('0')}</td></tr>
         </tbody>
       </table></div>
     </section>}
-    
-    {showSummary && category === 'NECTA' && <><h3>MUHTASARI WA DIVISION (DIVISION PERFORMANCE SUMMARY)</h3><div className="table-scroll"><table className="results-table summary-table">
-      <thead><tr><th>JINSIA</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th></tr></thead>
-      <tbody>
-        <tr><td>KE (F)</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td></tr>
-        <tr><td>ME (M)</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td></tr>
-        <tr><td>JUMLA</td><td>{summary.F.I + summary.M.I}</td><td>{summary.F.II + summary.M.II}</td><td>{summary.F.III + summary.M.III}</td><td>{summary.F.IV + summary.M.IV}</td><td>{summary.F['0'] + summary.M['0']}</td></tr>
-      </tbody></table></div></>}
-      
-    <h3>ORODHA YA MATOKEO (WANAFUNZI)</h3><div className="table-scroll"><table className="results-table main-table">
-      <thead><tr>{category === 'SHULE' && <th>JINA</th>}<th>NAMBA</th><th>JINSIA</th>
-        {category === 'NECTA' && <><th>JUMLA</th><th>DIV</th></>}
-        {category === 'SHULE' && <><th className="division-heading">DIVISION</th></>}
-        <th>MASOMO (DETAILED SUBJECTS)</th></tr></thead>
-      <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
-        {category === 'SHULE' && <td>{r.student_name}</td>}<td>{r.student_number || r.exam_number}</td><td>{r.sex}</td>
-        {category === 'NECTA' && <><td>{r.points}</td><td>{r.division}</td></>}
-        {category === 'SHULE' && <><td className="division-cell">{r.division || '—'}</td></>}
-        <td className="subjects-cell">{subjectText(r.subjects)}</td>
-      </tr>)}</tbody>
-    </table></div>
+
+    <section className="necta-candidates-section">
+      <h3>ORODHA YA MATOKEO (WANAFUNZI)</h3>
+      <div className="table-scroll"><table className="results-table main-table">
+        <thead><tr><th>CNO</th><th>SEX</th><th>AGCT</th><th>DIV</th><th>DETAILED SUBJECTS</th></tr></thead>
+        <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
+          <td className="candidate-number-name"><strong>{candidateNumber(r)}</strong>{candidateName(r) && <span>{candidateName(r)}</span>}</td>
+          <td>{r.sex || '—'}</td>
+          <td>{category === 'NECTA' ? candidatePoints(r) : (r.points ?? r.total_points ?? '—')}</td>
+          <td>{r.division || '—'}</td>
+          <td className="subjects-cell">{subjectText(r.subjects)}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </section>
+
+    {showSummary && <section className="necta-overall-performance">
+      <h3>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
+      <table className="results-table summary-table"><tbody>
+        <tr><th>REGISTERED CANDIDATES</th><td>{results.length}</td></tr>
+        <tr><th>DIVISION I</th><td>{total('I')}</td></tr>
+        <tr><th>DIVISION II</th><td>{total('II')}</td></tr>
+        <tr><th>DIVISION III</th><td>{total('III')}</td></tr>
+        <tr><th>DIVISION IV</th><td>{total('IV')}</td></tr>
+        <tr><th>DIVISION 0</th><td>{total('0')}</td></tr>
+        <tr><th>ABSENT / INCOMPLETE</th><td>{summary.F.ABS + summary.M.ABS}</td></tr>
+        <tr><th>AVERAGE GPA</th><td>{totalGpa}</td></tr>
+      </tbody></table>
+    </section>}
   </div>;
 }
 export default ResultsTable;
