@@ -102,3 +102,7 @@ export async function getResultSummary(group) {
   return { total: rows.length, divisions: Object.entries(divisions).sort((a,b) => a[0].localeCompare(b[0], "sw")) };
 }
 
+
+export function resultSchema(title, canonical, description) {
+  return { "@context": "https://schema.org", "@type": "WebPage", name: title, description, url: canonical, inLanguage: "sw", about: { "@type": "EducationalOrganization", name: "Mwisho wa Shamba Secondary School", identifier: "S3375" } };
+}
