@@ -67,7 +67,7 @@ for (const page of pages) {
   const target = page.path === '/' ? join(outputDir, 'index.html') : join(outputDir, page.path.slice(1), 'index.html');
   let html = await readFile(join(outputDir, 'index.html'), 'utf8');
 
-  html = html.replace(/<title>[^<]*<\\/title>/i, `<title>${escapeHtml(page.title)}</title>`);
+  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(page.title)}</title>`);
   html = setMeta(html, 'name', 'description', page.description);
   html = setMeta(html, 'name', 'robots', 'index, follow, max-image-preview:large');
   html = setMeta(html, 'property', 'og:title', page.title);
