@@ -77,7 +77,7 @@ for (const page of pages) {
   html = setMeta(html, 'name', 'twitter:description', page.description);
 
   const canonicalTag = `<link rel="canonical" href="${canonical}" />`;
-  html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -89,7 +89,7 @@ for (const page of pages) {
     isPartOf: { '@type': 'WebSite', name: 'Mwisho wa Shamba Secondary School', url: `${siteUrl}/` },
   };
   const schemaTag = `<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`;
-  html = html.replace(/<script\\s+type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>/i, schemaTag);
+  html = html.replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/i, schemaTag);
 
   const fallback = `<main id="seo-static-content" lang="sw"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.summary)}</p><nav aria-label="Kurasa za tovuti"><a href="/">Mwanzo</a> · <a href="/kuhusu">Kuhusu shule</a> · <a href="/walimu">Walimu</a> · <a href="/maktaba">Maktaba</a> · <a href="/mawasiliano">Mawasiliano</a> · <a href="/matokeo">Matokeo</a></nav></main><div id="root"></div>`;
   html = html.replace('<div id="root"></div>', fallback);
