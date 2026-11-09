@@ -21,10 +21,10 @@ const pages = [
   },
   {
     path: '/walimu',
-    title: 'Walimu Wetu | Mwisho wa Shamba Secondary School',
-    description: 'Kutana na walimu wa Mwisho wa Shamba Secondary School na pata taarifa kuhusu walimu na masomo wanayofundisha.',
-    heading: 'Walimu wa Mwisho wa Shamba Secondary School',
-    summary: 'Fahamu walimu wa shule na taarifa zao za kitaaluma. Fungua ukurasa huu kuona orodha ya walimu na wasifu unaopatikana.',
+    title: 'Majina na Wasifu wa Walimu | Mwisho wa Shamba Secondary School',
+    description: 'Tafuta majina ya walimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe. Soma wasifu, nafasi na masomo wanayofundisha.',
+    heading: 'Majina na Wasifu wa Walimu wa Mwisho wa Shamba Secondary School',
+    summary: 'Unatafuta mwalimu wa Mwisho wa Shamba Secondary School? Fungua orodha ya walimu, chagua jina la mwalimu husika na usome wasifu wake, nafasi yake na somo analofundisha. Kila wasifu wa mwalimu una ukurasa wake tofauti ili uweze kupatikana kwa jina lake kwenye injini za utafutaji baada ya Google kuutambaa na kuuweka kwenye faharasa.',
   },
   {
     path: '/maktaba',
