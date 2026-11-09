@@ -42,10 +42,10 @@ const pages = [
   },
   {
     path: '/matokeo',
-    title: 'Matokeo ya Mitihani | Mwisho wa Shamba Secondary School',
-    description: 'Fungua sehemu ya matokeo ya mitihani ya NECTA na matokeo ya ndani ya Mwisho wa Shamba Secondary School.',
-    heading: 'Matokeo ya Mitihani',
-    summary: 'Ukurasa huu unakuongoza kwenye sehemu ya matokeo ya mitihani ya shule na matokeo ya NECTA.',
+    title: 'Matokeo ya Kidato cha Pili na Nne | NECTA na Shule - Mwisho wa Shamba',
+    description: 'Tafuta matokeo ya Kidato cha Pili (FTNA), Kidato cha Nne (CSEE), na mitihani ya ndani ya Mwisho wa Shamba Secondary School, Mombo, Korogwe.',
+    heading: 'Matokeo ya Kidato cha Pili, Kidato cha Nne na Mitihani ya Shule',
+    summary: 'Mwisho wa Shamba Secondary School hutoa sehemu ya kutafuta matokeo ya NECTA ya Kidato cha Pili (FTNA) na Kidato cha Nne (CSEE), pamoja na matokeo ya mitihani ya shule kama Midterm, Terminal, Midannual na Annual. Chagua aina ya mtihani na mwaka kwenye mfumo wa matokeo. Taarifa binafsi za mwanafunzi hutafutwa ndani ya mfumo na hazichapishwi kama kurasa za umma za Google.',
   },
 ];
 

@@ -40,8 +40,8 @@ const PAGE_SEO = {
     description: 'Wasiliana na Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga kwa maulizo na taarifa za shule.',
   },
   '/matokeo': {
-    title: 'Matokeo ya Mitihani | Mwisho wa Shamba Secondary School',
-    description: 'Fungua sehemu ya matokeo ya mitihani ya NECTA na matokeo ya ndani ya Mwisho wa Shamba Secondary School.',
+    title: 'Matokeo ya Kidato cha Pili na Nne | NECTA na Shule - Mwisho wa Shamba',
+    description: 'Tafuta matokeo ya Kidato cha Pili (FTNA), Kidato cha Nne (CSEE), na mitihani ya ndani ya Mwisho wa Shamba Secondary School, Mombo, Korogwe.',
   },
 };
 
