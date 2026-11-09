@@ -98,3 +98,102 @@ for (const page of pages) {
   await writeFile(target, html);
   console.log(`Generated SEO HTML: ${target}`);
 }
+
+
+// Generate public teacher profile snapshots and extend the sitemap at build time.
+// The profiles table already has a public SELECT policy; use only the public anon key.
+async function prerenderPublicTeacherProfiles() {
+  const clientConfig = await readFile('src/lib/supabase.js', 'utf8');
+  const urlMatch = clientConfig.match(/const supabaseUrl = ['"]([^'"]+)['"]/);
+  const keyMatch = clientConfig.match(/const supabaseKey = ['"]([^'"]+)['"]/);
+  if (!urlMatch || !keyMatch) {
+    console.warn('Teacher SEO snapshots skipped: Supabase public client configuration was not found.');
+    return;
+  }
+
+  const endpoint = new URL('/rest/v1/profiles', urlMatch[1]);
+  endpoint.searchParams.set('select', 'id,full_name,role,subject,bio,image_url');
+  endpoint.searchParams.set('order', 'full_name.asc');
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      headers: { apikey: keyMatch[1], Authorization: 'Bearer ' + keyMatch[1] },
+    });
+  } catch (error) {
+    console.warn('Teacher SEO snapshots skipped because Supabase could not be reached:', error.message);
+    return;
+  }
+
+  if (!response.ok) {
+    console.warn('Teacher SEO snapshots skipped. Supabase returned HTTP', response.status);
+    return;
+  }
+
+  const teachers = await response.json();
+  if (!Array.isArray(teachers)) {
+    console.warn('Teacher SEO snapshots skipped: Supabase returned an unexpected response.');
+    return;
+  }
+
+  const sitemapPath = join(outputDir, 'sitemap.xml');
+  let sitemap = await readFile(sitemapPath, 'utf8').catch(() => '');
+  if (!sitemap.includes('<urlset')) {
+    console.warn('Teacher SEO snapshots generated, but sitemap.xml was not found in dist.');
+    return;
+  }
+
+  for (const teacher of teachers) {
+    if (!teacher?.id || !teacher?.full_name) continue;
+    const path = '/walimu/' + encodeURIComponent(teacher.id);
+    const canonical = siteUrl + path;
+    const roleSubject = [teacher.role, teacher.subject].filter(Boolean).join(' | ');
+    const title = teacher.full_name + (roleSubject ? ' – ' + roleSubject : '') + ' | Walimu wa Mwisho wa Shamba';
+    const rawDescription = teacher.bio || ('Wasifu wa ' + teacher.full_name + ', mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.');
+    const description = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 155);
+    const bio = teacher.bio || 'Maelezo ya mwalimu huyu yataongezwa hivi karibuni.';
+    const image = teacher.image_url ? '<img src="' + escapeHtml(teacher.image_url) + '" alt="' + escapeHtml(teacher.full_name) + '" />' : '';
+    const target = join(outputDir, 'walimu', encodeURIComponent(teacher.id), 'index.html');
+    let html = await readFile(join(outputDir, 'walimu', 'index.html'), 'utf8');
+
+    html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>');
+    html = setMeta(html, 'name', 'description', description);
+    html = setMeta(html, 'name', 'robots', 'index, follow, max-image-preview:large');
+    html = setMeta(html, 'property', 'og:type', 'profile');
+    html = setMeta(html, 'property', 'og:title', title);
+    html = setMeta(html, 'property', 'og:description', description);
+    html = setMeta(html, 'property', 'og:url', canonical);
+    if (teacher.image_url) html = setMeta(html, 'property', 'og:image', teacher.image_url);
+    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + canonical + '" />');
+
+    const personSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: teacher.full_name,
+      jobTitle: teacher.role || 'Mwalimu',
+      description,
+      url: canonical,
+      worksFor: { '@type': 'EducationalOrganization', name: 'Mwisho wa Shamba Secondary School', url: siteUrl },
+    };
+    if (teacher.image_url) personSchema.image = teacher.image_url;
+    const schema = '<script type="application/ld+json">' + JSON.stringify(personSchema) + '</script>';
+    html = html.replace('</head>', '  ' + schema + '\n  </head>');
+
+    const publicContent = '<main id="seo-static-content" lang="sw"><nav><a href="/walimu">Walimu wote</a></nav><article><h1>' + escapeHtml(teacher.full_name) + '</h1><p>' + escapeHtml(roleSubject || 'Mwalimu') + '</p>' + image + '<h2>Wasifu</h2><p>' + escapeHtml(bio) + '</p><p>Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.</p></article></main><div id="root"></div>';
+    html = html.replace('<div id="root"></div>', publicContent);
+
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, html);
+
+    const escapedLoc = canonical.replace(/&/g, '&amp;');
+    if (!sitemap.includes('<loc>' + escapedLoc + '</loc>')) {
+      sitemap = sitemap.replace('</urlset>', '  <url><loc>' + escapedLoc + '</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n</urlset>');
+    }
+    console.log('Generated public teacher SEO page:', path);
+  }
+
+  await writeFile(sitemapPath, sitemap);
+  console.log('Updated sitemap.xml with', teachers.length, 'public teacher profile(s).');
+}
+
+await prerenderPublicTeacherProfiles();
