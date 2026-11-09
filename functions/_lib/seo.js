@@ -39,13 +39,13 @@ export async function getResultGroups() {
   const urls=new Map();
   for(const row of centres){
     const type=String(row.exam_type||"").toUpperCase(), year=String(row.year||"");
-    if(!["FTNA","CSEE"].includes(type)||!/^\\d{4}$/.test(year)) continue;
+    if(!["FTNA","CSEE"].includes(type)||!/^\d{4}$/.test(year)) continue;
     const key="necta-"+type.toLowerCase()+"-"+year;
     urls.set(key,{slug:key,title:"Matokeo ya "+(type==="FTNA"?"Kidato cha Pili":"Kidato cha Nne")+" NECTA "+year,kind:"necta",examType:type,year});
   }
   for(const row of school){
     const type=slug(row.exam_type||""),form=slug(row.form||""),year=String(row.year||"");
-    if(!type||!form||!/^\\d{4}$/.test(year)) continue;
+    if(!type||!form||!/^\d{4}$/.test(year)) continue;
     const key=["shule",type,form,year].join("-");
     urls.set(key,{slug:key,title:"Matokeo ya "+row.exam_type+" "+row.form+" "+year,kind:"school",examType:row.exam_type,form:row.form,year});
   }
