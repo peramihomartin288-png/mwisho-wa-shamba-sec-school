@@ -34,39 +34,75 @@ export async function getTeacher(id) {
   const rows=await db("profiles",{select:"id,full_name,role,subject,bio,image_url",id:"eq."+id,limit:"1"});
   return rows[0]||null;
 }
-export async function getResultGroups() {
-  const [centres,school]=await Promise.all([
-    db("exam_centres",{select:"school_number,exam_type,form,year",school_number:"eq."+CENTRE,order:"year.desc",limit:"500"}),
-    db("report_info",{select:"form,exam_type,year",order:"year.desc",limit:"500"})
-  ]);
-  const urls=new Map();
-  for(const row of centres){
-    const type=String(row.exam_type||"").toUpperCase(), year=String(row.year||"");
-    if(!["FTNA","CSEE"].includes(type)||!/^\d{4}$/.test(year)) continue;
-    const key="necta-"+type.toLowerCase()+"-"+year;
-    urls.set(key,{slug:key,title:"Matokeo ya "+(type==="FTNA"?"Kidato cha Pili":"Kidato cha Nne")+" NECTA "+year,kind:"necta",examType:type,year});
+async function allRows(table, params) {
+  const rows = [];
+  for (let offset = 0; offset < 10000; offset += 1000) {
+    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) });
+    rows.push(...page);
+    if (page.length < 1000) break;
   }
-  for(const row of school){
-    const type=slug(row.exam_type||""),form=slug(row.form||""),year=String(row.year||"");
-    if(!type||!form||!/^\d{4}$/.test(year)) continue;
-    const key=["shule",type,form,year].join("-");
-    urls.set(key,{slug:key,title:"Matokeo ya "+row.exam_type+" "+row.form+" "+year,kind:"school",examType:row.exam_type,form:row.form,year});
+  return rows;
+}
+
+export async function getResultGroups() {
+  const [necta, school, terminal, annual] = await Promise.all([
+    allRows("results_necta", { select: "school_number,exam_type,year", limit: "10000" }),
+    allRows("results_school", { select: "exam_type,form,year", limit: "10000" }),
+    allRows("terminal_results", { select: "form,year,march_published,june_published", or: "(march_published.eq.true,june_published.eq.true)", limit: "10000" }),
+    allRows("annual_results", { select: "form,year,october_published,december_published", or: "(october_published.eq.true,december_published.eq.true)", limit: "10000" })
+  ]);
+  const urls = new Map();
+  for (const row of necta) {
+    const type = String(row.exam_type || "").toUpperCase(), year = String(row.year || "");
+    if (row.school_number !== CENTRE || !["FTNA", "CSEE"].includes(type) || !/^\d{4}$/.test(year)) continue;
+    const key = "necta-" + type.toLowerCase() + "-" + year;
+    urls.set(key, { slug: key, title: "Matokeo ya " + (type === "FTNA" ? "Kidato cha Pili" : "Kidato cha Nne") + " NECTA " + year, kind: "necta", examType: type, year });
+  }
+  for (const row of school) {
+    const type = slug(row.exam_type || ""), form = slug(row.form || ""), year = String(row.year || "");
+    if (!type || !form || !/^\d{4}$/.test(year)) continue;
+    const key = ["shule", type, form, year].join("-");
+    urls.set(key, { slug: key, title: "Matokeo ya " + row.exam_type + " " + row.form + " " + year, kind: "school", examType: row.exam_type, form: row.form, year });
+  }
+  for (const row of terminal) {
+    const form = slug(row.form || ""), year = String(row.year || "");
+    if (!form || !/^\d{4}$/.test(year)) continue;
+    const key = ["shule", "terminal", form, year].join("-");
+    urls.set(key, { slug: key, title: "Matokeo ya Terminal " + row.form + " " + year, kind: "terminal", form: row.form, year });
+  }
+  for (const row of annual) {
+    const form = slug(row.form || ""), year = String(row.year || "");
+    if (!form || !/^\d{4}$/.test(year)) continue;
+    const key = ["shule", "annual", form, year].join("-");
+    urls.set(key, { slug: key, title: "Matokeo ya Annual " + row.form + " " + year, kind: "annual", form: row.form, year });
   }
   return [...urls.values()];
 }
+
 export async function getResultSummary(group) {
-  const params=group.kind==="necta"
-    ? {select:"division,points",school_number:"eq."+CENTRE,exam_type:"eq."+group.examType,year:"eq."+group.year,limit:"10000"}
-    : {select:"division,points,total_average",exam_type:"eq."+group.examType,form:"eq."+group.form,year:"eq."+group.year,limit:"10000"};
-  const table=group.kind==="necta"?"results_necta":"results_school";
-  const rows=[];
-  for(let offset=0;offset<10000;offset+=1000){
-    const page=await db(table,{...params,_range:offset+"-"+(offset+999)});
+  const table = group.kind === "necta" ? "results_necta" : group.kind === "terminal" ? "terminal_results" : group.kind === "annual" ? "annual_results" : "results_school";
+  const params = group.kind === "necta"
+    ? { select: "division,points", school_number: "eq." + CENTRE, exam_type: "eq." + group.examType, year: "eq." + group.year, limit: "10000" }
+    : group.kind === "terminal"
+      ? { select: "division,points,total_average", form: "eq." + group.form, year: "eq." + group.year, or: "(march_published.eq.true,june_published.eq.true)", limit: "10000" }
+      : group.kind === "annual"
+        ? { select: "division,points,total_average", form: "eq." + group.form, year: "eq." + group.year, or: "(october_published.eq.true,december_published.eq.true)", limit: "10000" }
+        : { select: "division,points,total_average", exam_type: "eq." + group.examType, form: "eq." + group.form, year: "eq." + group.year, limit: "10000" };
+  const rows = [];
+  for (let offset = 0; offset < 10000; offset += 1000) {
+    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) });
     rows.push(...page);
-    if(page.length<1000) break;
+    if (page.length < 1000) break;
   }
-  const divisions={};
-  for(const row of rows){const d=String(row.division||"Haijaainishwa");divisions[d]=(divisions[d]||0)+1;}
-  return {total:rows.length,divisions:Object.entries(divisions).sort((a,b)=>a[0].localeCompare(b[0],"sw"))};
+  const divisions = {};
+  for (const row of rows) {
+    const division = String(row.division || "Haijaainishwa");
+    divisions[division] = (divisions[division] || 0) + 1;
+  }
+  return { total: rows.length, divisions: Object.entries(divisions).sort((a,b) => a[0].localeCompare(b[0], "sw")) };
 }
-export function resultSchema(title,canonical,description){return {"@context":"https://schema.org","@type":"WebPage",name:title,description,url:canonical,inLanguage:"sw",about:{"@type":"EducationalOrganization",name:"Mwisho wa Shamba Secondary School",identifier:"S3375"}};}
+
+
+export function resultSchema(title, canonical, description) {
+  return { "@context": "https://schema.org", "@type": "WebPage", name: title, description, url: canonical, inLanguage: "sw", about: { "@type": "EducationalOrganization", name: "Mwisho wa Shamba Secondary School", identifier: "S3375" } };
+}
