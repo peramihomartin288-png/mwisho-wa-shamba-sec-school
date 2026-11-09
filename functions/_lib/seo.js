@@ -10,10 +10,13 @@ export function slug(value = "") {
   return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 export async function db(table, params = {}) {
+  const { _range, ...queryParams } = params;
   const url = new URL("/rest/v1/" + table, SUPABASE_URL);
-  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
-  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};\n  if(params._range){headers.Range=params._range;delete params._range;}\n  const r = await fetch(url, {headers});
-  if (!r.ok) throw new Error("Supabase "+table+" returned "+r.status);
+  Object.entries(queryParams).forEach(([k,v]) => url.searchParams.set(k,v));
+  const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+  if (_range) headers.Range = _range;
+  const r = await fetch(url, { headers });
+  if (!r.ok) throw new Error("Supabase " + table + " returned " + r.status);
   return r.json();
 }
 export function htmlPage({title,description,canonical,body,schema,status=200}) {
