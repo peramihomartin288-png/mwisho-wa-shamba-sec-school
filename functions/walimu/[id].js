@@ -3,7 +3,7 @@ export async function onRequest({params}) {
   try {
     const t=await getTeacher(params.id);
     const canonical=SITE+"/walimu/"+encodeURIComponent(params.id);
-    if(!t) return htmlPage({title:"Mwalimu Hakupatikana | Mwisho wa Shamba Secondary School",description:"Wasifu wa mwalimu haukupatikana.",canonical,body:'<h1>Mwalimu hakupatikana</h1><p>Wasifu huu haupo au umeondolewa.</p><p><a href="/walimu">Angalia orodha ya walimu</a></p>',status:404});
+    if(!t) return htmlPage({title:"Mwalimu Hakupatikana | Mwisho wa Shamba Secondary School",description:"Wasifu wa mwalimu haukupatikana.",canonical,body:'<h1>Mwalimu hakupatikana</h1><p>Wasifu huu haupo au umeondolewa.</p><p><a href="/walimu">Angalia orodha ya walimu</a></p>',status:404,robots:"noindex,nofollow"});
     const name=t.full_name||"Mwalimu", role=[t.role,t.subject].filter(Boolean).join(" | ");
     const title=name+(role?" – "+role:"")+" | Walimu wa Mwisho wa Shamba";
     const bio=t.bio||"Maelezo ya mwalimu huyu yataongezwa hivi karibuni.";
