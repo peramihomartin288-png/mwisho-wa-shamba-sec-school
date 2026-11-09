@@ -19,10 +19,10 @@ export async function db(table, params = {}) {
   if (!r.ok) throw new Error("Supabase " + table + " returned " + r.status);
   return r.json();
 }
-export function htmlPage({title,description,canonical,body,schema,status=200}) {
+export function htmlPage({title,description,canonical,body,schema,status=200,robots="index,follow,max-image-preview:large"}) {
   const jsonLd = schema ? '<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>' : "";
   const html = '<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
-    '<title>'+escapeHtml(title)+'</title><meta name="description" content="'+escapeHtml(description)+'"><meta name="robots" content="index,follow,max-image-preview:large">'+
+    '<title>'+escapeHtml(title)+'</title><meta name="description" content="'+escapeHtml(description)+'"><meta name="robots" content="'+escapeHtml(robots)+'">'+
     '<link rel="canonical" href="'+escapeHtml(canonical)+'"><meta property="og:type" content="website"><meta property="og:site_name" content="Mwisho wa Shamba Secondary School">'+
     '<meta property="og:title" content="'+escapeHtml(title)+'"><meta property="og:description" content="'+escapeHtml(description)+'"><meta property="og:url" content="'+escapeHtml(canonical)+'"><meta property="og:locale" content="sw_TZ">'+jsonLd+
     '<style>body{font-family:system-ui,Arial,sans-serif;max-width:900px;margin:0 auto;padding:24px;line-height:1.65;color:#172033}header,footer{padding:12px 0;border-bottom:1px solid #ddd}main{padding:20px 0}a{color:#075bb5}img{max-width:180px;height:auto;border-radius:12px}.stats{display:flex;flex-wrap:wrap;gap:12px}.stat{padding:14px;border:1px solid #ddd;border-radius:10px;min-width:120px}</style>'+
