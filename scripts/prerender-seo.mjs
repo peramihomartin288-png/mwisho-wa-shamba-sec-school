@@ -59,7 +59,7 @@ function setMeta(html, attribute, key, content) {
   const escaped = escapeHtml(content);
   const matcher = new RegExp(`<meta\\s+[^>]*${attribute}=["']${key}["'][^>]*>`, 'i');
   const tag = `<meta ${attribute}="${key}" content="${escaped}" />`;
-  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', `  ${tag}\\n  </head>`);
+  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', `  ${tag}\n  </head>`);
 }
 
 for (const page of pages) {
