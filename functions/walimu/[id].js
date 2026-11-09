@@ -7,7 +7,7 @@ export async function onRequest({params}) {
     const name=t.full_name||"Mwalimu", role=[t.role,t.subject].filter(Boolean).join(" | ");
     const title=name+(role?" – "+role:"")+" | Walimu wa Mwisho wa Shamba";
     const bio=t.bio||"Maelezo ya mwalimu huyu yataongezwa hivi karibuni.";
-    const description=(t.bio||("Wasifu wa "+name+", mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.")).replace(/\\s+/g," ").trim().slice(0,155);
+    const description=(t.bio||("Wasifu wa "+name+", mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.")).replace(/\s+/g," ").trim().slice(0,155);
     const image=t.image_url?'<img src="'+escapeHtml(t.image_url)+'" alt="'+escapeHtml(name)+'">':"";
     const body='<article><p><a href="/walimu">← Rudi kwa walimu wote</a></p><h1>'+escapeHtml(name)+'</h1><p><strong>'+escapeHtml(role||"Mwalimu")+'</strong></p>'+image+'<h2>Wasifu wa '+escapeHtml(name)+'</h2><p>'+escapeHtml(bio)+'</p><p>Mwisho wa Shamba Secondary School, Mombo, Wilaya ya Korogwe, Mkoa wa Tanga, Tanzania.</p><p><a href="/walimu">Orodha ya walimu wa shule</a></p></article>';
     return htmlPage({title,description,canonical,body,schema:{"@context":"https://schema.org","@type":"Person",name,jobTitle:t.role||"Mwalimu",description,url:canonical,worksFor:{"@type":"EducationalOrganization",name:"Mwisho wa Shamba Secondary School",url:SITE},...(t.image_url?{image:t.image_url}:{})}});
