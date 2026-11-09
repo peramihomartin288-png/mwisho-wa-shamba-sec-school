@@ -12,7 +12,7 @@ export function slug(value = "") {
 export async function db(table, params = {}) {
   const url = new URL("/rest/v1/" + table, SUPABASE_URL);
   Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
-  const r = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};\n  if(params._range){headers.Range=params._range;delete params._range;}\n  const r = await fetch(url, {headers});
   if (!r.ok) throw new Error("Supabase "+table+" returned "+r.status);
   return r.json();
 }
@@ -55,7 +55,13 @@ export async function getResultSummary(group) {
   const params=group.kind==="necta"
     ? {select:"division,points",school_number:"eq."+CENTRE,exam_type:"eq."+group.examType,year:"eq."+group.year,limit:"10000"}
     : {select:"division,points,total_average",exam_type:"eq."+group.examType,form:"eq."+group.form,year:"eq."+group.year,limit:"10000"};
-  const rows=await db(group.kind==="necta"?"results_necta":"results_school",params);
+  const table=group.kind==="necta"?"results_necta":"results_school";
+  const rows=[];
+  for(let offset=0;offset<10000;offset+=1000){
+    const page=await db(table,{...params,_range:offset+"-"+(offset+999)});
+    rows.push(...page);
+    if(page.length<1000) break;
+  }
   const divisions={};
   for(const row of rows){const d=String(row.division||"Haijaainishwa");divisions[d]=(divisions[d]||0)+1;}
   return {total:rows.length,divisions:Object.entries(divisions).sort((a,b)=>a[0].localeCompare(b[0],"sw"))};
