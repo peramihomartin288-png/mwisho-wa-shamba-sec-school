@@ -180,7 +180,8 @@ async function prerenderPublicTeacherProfiles() {
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     const publicContent = '<main id="seo-static-content" lang="sw"><nav><a href="/walimu">Walimu wote</a></nav><article><h1>' + escapeHtml(teacher.full_name) + '</h1><p>' + escapeHtml(roleSubject || 'Mwalimu') + '</p>' + image + '<h2>Wasifu</h2><p>' + escapeHtml(bio) + '</p><p>Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.</p></article></main><div id="root"></div>';
-    html = html.replace('<div id="root"></div>', publicContent);
+    html = html.replace(/<main id="seo-static-content"[\\s\\S]*?<\\/main>/i, publicContent.replace('<div id="root"></div>', ''));
+
 
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, html);
