@@ -91,8 +91,8 @@ for (const page of pages) {
   const schemaTag = `<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`;
   html = html.replace('</head>', `  ${schemaTag}\n  </head>`);
 
-  const fallback = `<main id="seo-static-content" lang="sw"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.summary)}</p><nav aria-label="Kurasa za tovuti"><a href="/">Mwanzo</a> · <a href="/kuhusu">Kuhusu shule</a> · <a href="/walimu">Walimu</a> · <a href="/maktaba">Maktaba</a> · <a href="/mawasiliano">Mawasiliano</a> · <a href="/matokeo">Matokeo</a></nav></main><div id="root"></div>`;
-  html = html.replace('<div id="root"></div>', fallback);
+  // SEO stays in the document head (metadata and structured data).
+  // Do not inject SEO-only copy into the visible body; React renders the actual UI.
 
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
@@ -179,9 +179,8 @@ async function prerenderPublicTeacherProfiles() {
     const schema = '<script type="application/ld+json">' + JSON.stringify(personSchema) + '</script>';
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
-    const publicContent = '<main id="seo-static-content" lang="sw"><nav><a href="/walimu">Walimu wote</a></nav><article><h1>' + escapeHtml(teacher.full_name) + '</h1><p>' + escapeHtml(roleSubject || 'Mwalimu') + '</p>' + image + '<h2>Wasifu</h2><p>' + escapeHtml(bio) + '</p><p>Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.</p></article></main><div id="root"></div>';
-    html = html.replace(/<main id="seo-static-content"[\s\S]*?<\/main>/i, publicContent.replace('<div id="root"></div>', ''));
-
+    // Keep teacher SEO metadata and Person structured data in <head>.
+    // The visible teacher profile is rendered by the React route, not a second SEO-only body.
 
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, html);
