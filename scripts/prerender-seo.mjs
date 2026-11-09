@@ -91,7 +91,9 @@ for (const page of pages) {
   const schemaTag = `<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`;
   html = html.replace('</head>', `  ${schemaTag}\n  </head>`);
 
-  const fallback = `<main id="seo-static-content" lang="sw"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.summary)}</p><nav aria-label="Kurasa za tovuti"><a href="/">Mwanzo</a> · <a href="/kuhusu">Kuhusu shule</a> · <a href="/walimu">Walimu</a> · <a href="/maktaba">Maktaba</a> · <a href="/mawasiliano">Mawasiliano</a> · <a href="/matokeo">Matokeo</a></nav></main><div id="root"></div>`;
+  // Keep the crawlable fallback INSIDE React's mount point. React replaces this
+  // static snapshot on startup, preventing it from appearing beside the live UI.
+  const fallback = `<div id="root"><main id="seo-static-content" lang="sw"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.summary)}</p><nav aria-label="Kurasa za tovuti"><a href="/">Mwanzo</a> · <a href="/kuhusu">Kuhusu shule</a> · <a href="/walimu">Walimu</a> · <a href="/maktaba">Maktaba</a> · <a href="/mawasiliano">Mawasiliano</a> · <a href="/matokeo">Matokeo</a></nav></main></div>`;
   html = html.replace('<div id="root"></div>', fallback);
 
   await mkdir(dirname(target), { recursive: true });
@@ -179,8 +181,9 @@ async function prerenderPublicTeacherProfiles() {
     const schema = '<script type="application/ld+json">' + JSON.stringify(personSchema) + '</script>';
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
-    const publicContent = '<main id="seo-static-content" lang="sw"><nav><a href="/walimu">Walimu wote</a></nav><article><h1>' + escapeHtml(teacher.full_name) + '</h1><p>' + escapeHtml(roleSubject || 'Mwalimu') + '</p>' + image + '<h2>Wasifu</h2><p>' + escapeHtml(bio) + '</p><p>Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.</p></article></main><div id="root"></div>';
-    html = html.replace(/<main id="seo-static-content"[\s\S]*?<\/main>/i, publicContent.replace('<div id="root"></div>', ''));
+    const publicContent = '<div id="root"><main id="seo-static-content" lang="sw"><nav><a href="/walimu">Walimu wote</a></nav><article><h1>' + escapeHtml(teacher.full_name) + '</h1><p>' + escapeHtml(roleSubject || 'Mwalimu') + '</p>' + image + '<h2>Wasifu</h2><p>' + escapeHtml(bio) + '</p><p>Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.</p></article></main></div>';
+    // Replace the complete mount point so teacher snapshots are also inside React's root.
+    html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, publicContent);
 
 
     await mkdir(dirname(target), { recursive: true });
