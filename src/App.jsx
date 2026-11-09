@@ -28,8 +28,8 @@ const PAGE_SEO = {
     description: 'Fahamu historia, uongozi, dira na taarifa muhimu kuhusu Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
   },
   '/walimu': {
-    title: 'Walimu Wetu | Mwisho wa Shamba Secondary School',
-    description: 'Kutana na walimu wa Mwisho wa Shamba Secondary School na pata taarifa kuhusu walimu na masomo wanayofundisha.',
+    title: 'Majina na Wasifu wa Walimu | Mwisho wa Shamba Secondary School',
+    description: 'Tafuta majina ya walimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe. Soma wasifu, nafasi na masomo wanayofundisha.',
   },
   '/maktaba': {
     title: 'Maktaba ya Masomo na Mitihani | Mwisho wa Shamba Secondary School',
