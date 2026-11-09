@@ -1,0 +1,100 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+const outputDir = 'dist';
+const siteUrl = 'https://www.mwiseco.us.ci';
+
+const pages = [
+  {
+    path: '/',
+    title: 'Mwisho wa Shamba Secondary School | Shule ya Sekondari Mombo',
+    description: 'Tovuti rasmi ya Mwisho wa Shamba Secondary School, iliyopo Mombo, Wilaya ya Korogwe, Mkoa wa Tanga, Tanzania. NECTA Centre Number S3375.',
+    heading: 'Mwisho wa Shamba Secondary School',
+    summary: 'Karibu kwenye tovuti rasmi ya Mwisho wa Shamba Secondary School, shule ya sekondari iliyopo Mombo, Wilaya ya Korogwe, Mkoa wa Tanga. Pata taarifa za shule, walimu, maktaba ya masomo, mawasiliano na matokeo.',
+  },
+  {
+    path: '/kuhusu',
+    title: 'Kuhusu Shule | Mwisho wa Shamba Secondary School',
+    description: 'Fahamu historia, uongozi, dira na taarifa muhimu kuhusu Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+    heading: 'Kuhusu Mwisho wa Shamba Secondary School',
+    summary: 'Ukurasa huu una taarifa kuhusu Mwisho wa Shamba Secondary School, shule iliyopo Mombo, Wilaya ya Korogwe, Mkoa wa Tanga.',
+  },
+  {
+    path: '/walimu',
+    title: 'Walimu Wetu | Mwisho wa Shamba Secondary School',
+    description: 'Kutana na walimu wa Mwisho wa Shamba Secondary School na pata taarifa kuhusu walimu na masomo wanayofundisha.',
+    heading: 'Walimu wa Mwisho wa Shamba Secondary School',
+    summary: 'Fahamu walimu wa shule na taarifa zao za kitaaluma. Fungua ukurasa huu kuona orodha ya walimu na wasifu unaopatikana.',
+  },
+  {
+    path: '/maktaba',
+    title: 'Maktaba ya Masomo na Mitihani | Mwisho wa Shamba Secondary School',
+    description: 'Pata notes, past papers, video na nyenzo za kujifunzia kutoka maktaba ya Mwisho wa Shamba Secondary School.',
+    heading: 'Maktaba ya Masomo',
+    summary: 'Maktaba ya shule ni sehemu ya kupata nyenzo za kujifunzia, ikiwemo notes, mitihani iliyopita na vifaa vingine vya kusaidia wanafunzi.',
+  },
+  {
+    path: '/mawasiliano',
+    title: 'Mawasiliano | Mwisho wa Shamba Secondary School',
+    description: 'Wasiliana na Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga kwa maulizo na taarifa za shule.',
+    heading: 'Wasiliana na Shule',
+    summary: 'Tumia ukurasa huu kupata njia za mawasiliano na kutuma maulizo kwa Mwisho wa Shamba Secondary School.',
+  },
+  {
+    path: '/matokeo',
+    title: 'Matokeo ya Mitihani | Mwisho wa Shamba Secondary School',
+    description: 'Fungua sehemu ya matokeo ya mitihani ya NECTA na matokeo ya ndani ya Mwisho wa Shamba Secondary School.',
+    heading: 'Matokeo ya Mitihani',
+    summary: 'Ukurasa huu unakuongoza kwenye sehemu ya matokeo ya mitihani ya shule na matokeo ya NECTA.',
+  },
+];
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
+}
+
+function setMeta(html, attribute, key, content) {
+  const escaped = escapeHtml(content);
+  const matcher = new RegExp(`<meta\\s+[^>]*${attribute}=["']${key}["'][^>]*>`, 'i');
+  const tag = `<meta ${attribute}="${key}" content="${escaped}" />`;
+  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', `  ${tag}\\n  </head>`);
+}
+
+for (const page of pages) {
+  const canonical = `${siteUrl}${page.path}`;
+  const target = page.path === '/' ? join(outputDir, 'index.html') : join(outputDir, page.path.slice(1), 'index.html');
+  let html = await readFile(join(outputDir, 'index.html'), 'utf8');
+
+  html = html.replace(/<title>[^<]*<\\/title>/i, `<title>${escapeHtml(page.title)}</title>`);
+  html = setMeta(html, 'name', 'description', page.description);
+  html = setMeta(html, 'name', 'robots', 'index, follow, max-image-preview:large');
+  html = setMeta(html, 'property', 'og:title', page.title);
+  html = setMeta(html, 'property', 'og:description', page.description);
+  html = setMeta(html, 'property', 'og:url', canonical);
+  html = setMeta(html, 'name', 'twitter:title', page.title);
+  html = setMeta(html, 'name', 'twitter:description', page.description);
+
+  const canonicalTag = `<link rel="canonical" href="${canonical}" />`;
+  html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: page.title,
+    description: page.description,
+    url: canonical,
+    inLanguage: 'sw',
+    isPartOf: { '@type': 'WebSite', name: 'Mwisho wa Shamba Secondary School', url: `${siteUrl}/` },
+  };
+  const schemaTag = `<script type="application/ld+json">${JSON.stringify(structuredData)}</script>`;
+  html = html.replace(/<script\\s+type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>/i, schemaTag);
+
+  const fallback = `<main id="seo-static-content" lang="sw"><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.summary)}</p><nav aria-label="Kurasa za tovuti"><a href="/">Mwanzo</a> · <a href="/kuhusu">Kuhusu shule</a> · <a href="/walimu">Walimu</a> · <a href="/maktaba">Maktaba</a> · <a href="/mawasiliano">Mawasiliano</a> · <a href="/matokeo">Matokeo</a></nav></main><div id="root"></div>`;
+  html = html.replace('<div id="root"></div>', fallback);
+
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, html);
+  console.log(`Generated SEO HTML: ${target}`);
+}
