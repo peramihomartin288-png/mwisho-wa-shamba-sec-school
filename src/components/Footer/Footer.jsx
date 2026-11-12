@@ -33,7 +33,7 @@ export default function Footer() {
 
         {/* Mfadhili */}
         <div className="footer-sponsor">
-          <p><strong>Mfadhili:</strong></p>
+          <p><strong>Volunteer Web Developer:</strong></p>
           <p className="sponsor-name">Martin Isaya Peramiho</p>
         </div>
       </div>
