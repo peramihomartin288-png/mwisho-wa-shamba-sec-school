@@ -103,22 +103,21 @@ for (const page of pages) {
 // Generate public teacher profile snapshots and extend the sitemap at build time.
 // The profiles table already has a public SELECT policy; use only the public anon key.
 async function prerenderPublicTeacherProfiles() {
-  const clientConfig = await readFile('src/lib/supabase.js', 'utf8');
-  const urlMatch = clientConfig.match(/const supabaseUrl = ['"]([^'"]+)['"]/);
-  const keyMatch = clientConfig.match(/const supabaseKey = ['"]([^'"]+)['"]/);
-  if (!urlMatch || !keyMatch) {
-    console.warn('Teacher SEO snapshots skipped: Supabase public client configuration was not found.');
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseKey) {
+    console.warn('Teacher SEO snapshots skipped: configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in the build environment.');
     return;
   }
 
-  const endpoint = new URL('/rest/v1/profiles', urlMatch[1]);
+  const endpoint = new URL('/rest/v1/profiles', supabaseUrl);
   endpoint.searchParams.set('select', 'id,full_name,role,subject,bio,image_url');
   endpoint.searchParams.set('order', 'full_name.asc');
 
   let response;
   try {
     response = await fetch(endpoint, {
-      headers: { apikey: keyMatch[1], Authorization: 'Bearer ' + keyMatch[1] },
+      headers: { apikey: supabaseKey, Authorization: 'Bearer ' + supabaseKey },
     });
   } catch (error) {
     console.warn('Teacher SEO snapshots skipped because Supabase could not be reached:', error.message);
