@@ -1,9 +1,9 @@
 import { SITE, escapeHtml, getResultGroups, getResultSummary, htmlPage, resultSchema } from "../_lib/seo.js";
-export async function onRequest({params}) {
+export async function onRequest({params, env}) {
   try {
-    const groups=await getResultGroups(), group=groups.find(x=>x.slug===params.slug);
+    const groups=await getResultGroups(env), group=groups.find(x=>x.slug===params.slug);
     if(!group) return new Response("Ukurasa wa matokeo haukupatikana.",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
-    const summary=await getResultSummary(group);
+    const summary=await getResultSummary(group, env);
     const description=group.kind==="necta"
       ?"Muhtasari wa matokeo ya "+(group.examType==="FTNA"?"Kidato cha Pili (FTNA)":"Kidato cha Nne (CSEE)")+" ya Mwisho wa Shamba Secondary School kwa mwaka "+group.year+"."
       :"Muhtasari wa matokeo ya "+group.examType+" ya "+group.form+" katika Mwisho wa Shamba Secondary School kwa mwaka "+group.year+".";
