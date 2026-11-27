@@ -48,9 +48,9 @@ async function allRows(table, params, env) {
 export async function getResultGroups(env) {
   const [necta, school, terminal, annual] = await Promise.all([
     allRows("results_necta", { select: "school_number,exam_type,year", limit: "10000" }, env),
-    allRows("results_school", { select: "exam_type,form,year", limit: "10000" }),
-    allRows("terminal_results", { select: "form,year,march_published,june_published", or: "(march_published.eq.true,june_published.eq.true)", limit: "10000" }),
-    allRows("annual_results", { select: "form,year,october_published,december_published", or: "(october_published.eq.true,december_published.eq.true)", limit: "10000" })
+    allRows("results_school", { select: "exam_type,form,year", limit: "10000" }, env),
+    allRows("terminal_results", { select: "form,year,march_published,june_published", or: "(march_published.eq.true,june_published.eq.true)", limit: "10000" }, env),
+    allRows("annual_results", { select: "form,year,october_published,december_published", or: "(october_published.eq.true,december_published.eq.true)", limit: "10000" }, env)
   ]);
   const urls = new Map();
   for (const row of necta) {
