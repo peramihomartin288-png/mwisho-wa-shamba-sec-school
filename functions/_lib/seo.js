@@ -1,6 +1,4 @@
 export const SITE = "https://www.mwiseco.us.ci";
-const SUPABASE_URL = "https://noenzruyiqlgymherpww.supabase.co";
-const SUPABASE_KEY = "sb_publishable__n7qGnlXXLpoVTSEtal5lQ_lZ7v24ZT";
 const CENTRE = "S3375";
 
 export function escapeHtml(value = "") {
@@ -9,11 +7,14 @@ export function escapeHtml(value = "") {
 export function slug(value = "") {
   return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
-export async function db(table, params = {}) {
+export async function db(table, params = {}, env = {}) {
+  const supabaseUrl = env.SUPABASE_URL;
+  const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseKey) throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY Cloudflare binding.");
   const { _range, ...queryParams } = params;
-  const url = new URL("/rest/v1/" + table, SUPABASE_URL);
+  const url = new URL("/rest/v1/" + table, supabaseUrl);
   Object.entries(queryParams).forEach(([k,v]) => url.searchParams.set(k,v));
-  const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+  const headers = { apikey: supabaseKey, Authorization: "Bearer " + supabaseKey };
   if (_range) headers.Range = _range;
   const r = await fetch(url, { headers });
   if (!r.ok) throw new Error("Supabase " + table + " returned " + r.status);
@@ -29,24 +30,24 @@ export function htmlPage({title,description,canonical,body,schema,status=200,rob
     '</head><body><header><a href="/">Mwisho wa Shamba Secondary School</a> · <a href="/walimu">Walimu</a> · <a href="/matokeo">Matokeo</a></header><main>'+body+'</main><footer><a href="/">Tovuti rasmi ya Mwisho wa Shamba Secondary School</a> · Mombo, Korogwe, Tanga</footer></body></html>';
   return new Response(html,{status,headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300, s-maxage=900, stale-while-revalidate=3600","x-content-type-options":"nosniff"}});
 }
-export async function getTeacher(id) {
+export async function getTeacher(id, env) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const rows=await db("profiles",{select:"id,full_name,role,subject,bio,image_url",id:"eq."+id,limit:"1"});
+  const rows=await db("profiles",{select:"id,full_name,role,subject,bio,image_url",id:"eq."+id,limit:"1"}, env);
   return rows[0]||null;
 }
-async function allRows(table, params) {
+async function allRows(table, params, env) {
   const rows = [];
   for (let offset = 0; offset < 10000; offset += 1000) {
-    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) });
+    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) }, env);
     rows.push(...page);
     if (page.length < 1000) break;
   }
   return rows;
 }
 
-export async function getResultGroups() {
+export async function getResultGroups(env) {
   const [necta, school, terminal, annual] = await Promise.all([
-    allRows("results_necta", { select: "school_number,exam_type,year", limit: "10000" }),
+    allRows("results_necta", { select: "school_number,exam_type,year", limit: "10000" }, env),
     allRows("results_school", { select: "exam_type,form,year", limit: "10000" }),
     allRows("terminal_results", { select: "form,year,march_published,june_published", or: "(march_published.eq.true,june_published.eq.true)", limit: "10000" }),
     allRows("annual_results", { select: "form,year,october_published,december_published", or: "(october_published.eq.true,december_published.eq.true)", limit: "10000" })
@@ -79,7 +80,7 @@ export async function getResultGroups() {
   return [...urls.values()];
 }
 
-export async function getResultSummary(group) {
+export async function getResultSummary(group, env) {
   const table = group.kind === "necta" ? "results_necta" : group.kind === "terminal" ? "terminal_results" : group.kind === "annual" ? "annual_results" : "results_school";
   const params = group.kind === "necta"
     ? { select: "division,points", school_number: "eq." + CENTRE, exam_type: "eq." + group.examType, year: "eq." + group.year, limit: "10000" }
@@ -90,7 +91,7 @@ export async function getResultSummary(group) {
         : { select: "division,points,total_average", exam_type: "eq." + group.examType, form: "eq." + group.form, year: "eq." + group.year, limit: "10000" };
   const rows = [];
   for (let offset = 0; offset < 10000; offset += 1000) {
-    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) });
+    const page = await db(table, { ...params, _range: offset + "-" + (offset + 999) }, env);
     rows.push(...page);
     if (page.length < 1000) break;
   }
