@@ -35,3 +35,13 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=mwisho-wa-shamba
+
+      - name: Sync Supabase runtime secrets to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          printf '%s' "$SUPABASE_URL" | npx --yes wrangler pages secret put SUPABASE_URL --project-name=mwisho-wa-shamba
+          printf '%s' "$SUPABASE_PUBLISHABLE_KEY" | npx --yes wrangler pages secret put SUPABASE_PUBLISHABLE_KEY --project-name=mwisho-wa-shamba
