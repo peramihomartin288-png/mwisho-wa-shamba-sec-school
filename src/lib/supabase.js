@@ -1,11 +1,15 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Supabase settings are injected at build time from the named environment variables.
-const supabaseUrl = SUPABASE_URL
-const supabaseKey = SUPABASE_PUBLISHABLE_KEY
+// Vite injects these values at build time. Keep the app booting if config is absent;
+// pages can render and errors from Supabase requests can be handled separately.
+const supabaseUrl = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''
+const supabaseKey = typeof SUPABASE_PUBLISHABLE_KEY !== 'undefined' ? SUPABASE_PUBLISHABLE_KEY : ''
 
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY. Configure the matching GitHub repository secrets.')
-}
+export const supabaseConfigured = Boolean(supabaseUrl && supabaseKey)
 
-export const supabase = createClient(supabaseUrl, supabaseKey)
+// Valid fallback values prevent module initialization from crashing the whole React app.
+// Requests against this fallback will fail, but the UI can still render.
+export const supabase = createClient(
+  supabaseConfigured ? supabaseUrl : 'https://example.supabase.co',
+  supabaseConfigured ? supabaseKey : 'missing-config-placeholder-key'
+)
