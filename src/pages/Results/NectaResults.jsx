@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 function NectaResults() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const navigate = useNavigate();
   const [examType, setExamType] = useState('CSEE');
   const [searchType, setSearchType] = useState('list');
@@ -52,7 +55,7 @@ function NectaResults() {
 
     if (searchType === 'number') {
       if (!examNumber) {
-        setErrorMsg('Tafadhali weka namba ya mtihani.');
+        setErrorMsg(tr("Tafadhali weka namba ya mtihani.", "Please enter an examination number."));
         setLoading(false);
         return;
       }
@@ -74,7 +77,7 @@ function NectaResults() {
 
   return (
     <div className="result-form-container">
-      <h2>Matokeo ya NECTA ({examType})</h2>
+      <h2>{tr("Matokeo ya NECTA", "NECTA Results")} ({examType})</h2>
       <form onSubmit={handleSearch} className="result-form">
         <div className="form-group">
           <label>Aina ya Mtihani:</label>
@@ -85,7 +88,7 @@ function NectaResults() {
         </div>
 
         <div className="form-group">
-          <label>Mwaka:</label>
+          <label>{tr("Mwaka", "Year")}:</label>
           <select value={year} onChange={(e) => setYear(e.target.value)} required>
             {availableYears.length === 0 ? (
               <option value="">Hakuna Matokeo</option>
@@ -126,7 +129,7 @@ function NectaResults() {
         {errorMsg && <p className="error-msg">{errorMsg}</p>}
 
         <button type="submit" className="search-btn" disabled={loading || availableYears.length === 0}>
-          {loading ? 'Inachunguza...' : 'Tafuta Matokeo'}
+          {loading ? 'Inachunguza...' : tr("Tafuta Matokeo", "Search Results")}
         </button>
       </form>
     </div>

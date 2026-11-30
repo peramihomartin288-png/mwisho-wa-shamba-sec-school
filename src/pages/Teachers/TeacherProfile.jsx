@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import './Teachers.css';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const SITE_URL = 'https://www.mwiseco.us.ci';
 
@@ -36,6 +37,8 @@ function setCanonical(url) {
 }
 
 function TeacherProfile() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const { id } = useParams();
   const [teacher, setTeacher] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -84,27 +87,27 @@ function TeacherProfile() {
     setCanonical(canonical);
   }, [teacher, loading, id]);
 
-  if (loading) return <div className="teachers-container"><p>Inapakia...</p></div>;
-  if (!teacher) return <div className="teachers-container"><p>Mwalimu hakupatikana.</p></div>;
+  if (loading) return <div className="teachers-container"><p>{tr({tr("Inapakia...", "Loading...")}, "Loading...")}</p></div>;
+  if (!teacher) return <div className="teachers-container"><p>{tr({tr("Mwalimu hakupatikana.", "Teacher not found.")}, "Teacher not found.")}</p></div>;
 
   return (
     <div className="teacher-profile-container">
-      <Link to="/walimu" className="back-btn">← Rudi kwa Walimu</Link>
+      <Link to="/walimu" className="back-btn">{tr({tr("← Rudi kwa Walimu", "← Back to Teachers")}, "← Back to Teachers")}</Link>
 
       <div className="profile-card">
         <div className="profile-header">
           {teacher.image_url ? (
             <img src={teacher.image_url} alt={teacher.full_name} className="profile-img" onError={(e) => e.currentTarget.style.display = "none"} />
           ) : (
-            <div className="placeholder-img profile-img">Picha</div>
+            <div className="placeholder-img profile-img">{tr({tr("Picha", "Photo")}, "Photo")}</div>
           )}
           <h1>{teacher.full_name}</h1>
           <p className="profile-role">{teacher.role} | {teacher.subject}</p>
         </div>
 
         <div className="profile-body">
-          <h3>Wasifu</h3>
-          <p>{teacher.bio || 'Maelezo ya mwalimu huyu hayajawekwa bado.'}</p>
+          <h3>{tr({tr("Wasifu", "Biography")}, "Biography")}</h3>
+          <p>{teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet.")}</p>
         </div>
       </div>
     </div>
