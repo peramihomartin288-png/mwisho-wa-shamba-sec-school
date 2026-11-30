@@ -1,8 +1,9 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 function ResultsTable({ results, loading, category, searchType, centreData, resultMode }) {
   const { language } = useLanguage();
   const tr = (sw, en) => language === 'en' ? en : sw;
-  if (loading) return <p className="loading-text">{tr({tr("Inatafuta matokeo...", "Searching results...")}, "Searching results...")}</p>;
-  if (!results.length) return <p className="empty-msg">{tr({tr("Hakuna matokeo yaliyopatikana.", "No results were found.")}, "No results were found.")}</p>;
+  if (loading) return <p className="loading-text">{tr("Inatafuta matokeo...", "Searching results...")}</p>;
+  if (!results.length) return <p className="empty-msg">{tr("Hakuna matokeo yaliyopatikana.", "No results were found.")}</p>;
   
   const showSummary = searchType === 'list';
   const full = resultMode === 'fullterminal' || resultMode === 'fullannual';
@@ -141,16 +142,16 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
 
   return <div className="results-table-wrapper necta-results-view">
     <header className="necta-view-heading">
-      <h1>{category === 'NECTA' ? 'EXAMINATION RESULTS' : 'SCHOOL EXAMINATION RESULTS'}</h1>
+      <h1>{category === 'NECTA' ? tr("EXAMINATION RESULTS", "MATOKEO YA MITIHANI") : tr("SCHOOL EXAMINATION RESULTS", "MATOKEO YA MITIHANI YA SHULE")}</h1>
       <h2>{centreData?.school_name || 'MWISHO WA SHAMBA SECONDARY SCHOOL'}</h2>
       {centreData?.year && <p>{centreData.year} EXAMINATION</p>}
     </header>
 
     {showSummary && <section className="necta-division-summary">
-      <h3>DIVISION PERFORMANCE SUMMARY</h3>
+      <h3>{tr("DIVISION PERFORMANCE SUMMARY", "MUHTASARI WA DIVISION")}</h3>
       <div className="table-scroll"><table className="results-table summary-table">
         <colgroup><col /><col /><col /><col /><col /><col /></colgroup>
-        <thead><tr><th>SEX</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>0</th></tr></thead>
+        <thead><tr><th>{tr("SEX", "JINSIA")}</th><th>I</th><th>II</th><th>III</th><th>IV</th><th>0</th></tr></thead>
         <tbody>
           <tr><td>F</td><td>{summary.F.I}</td><td>{summary.F.II}</td><td>{summary.F.III}</td><td>{summary.F.IV}</td><td>{summary.F['0']}</td></tr>
           <tr><td>M</td><td>{summary.M.I}</td><td>{summary.M.II}</td><td>{summary.M.III}</td><td>{summary.M.IV}</td><td>{summary.M['0']}</td></tr>
@@ -160,9 +161,9 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     </section>}
 
     <section className="necta-candidates-section">
-      <h3>{tr({tr("ORODHA YA MATOKEO (WANAFUNZI)", "CANDIDATE RESULTS")}, "CANDIDATE RESULTS")}</h3>
+      <h3>{tr("ORODHA YA MATOKEO (WANAFUNZI)", "CANDIDATE RESULTS")}</h3>
       <div className="table-scroll"><table className="results-table main-table">
-        <thead><tr><th>CNO</th><th>SEX</th><th>AGCT</th><th>DIV</th><th>DETAILED SUBJECTS</th></tr></thead>
+        <thead><tr><th>CNO</th><th>{tr("SEX", "JINSIA")}</th><th>AGCT</th><th>DIV</th><th>{tr("DETAILED SUBJECTS", "MASOMO KWA UNDANI")}</th></tr></thead>
         <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
           <td className="candidate-number-name"><strong>{candidateNumber(r)}</strong>{candidateName(r) && <span>{candidateName(r)}</span>}</td>
           <td>{r.sex || '—'}</td>
@@ -174,23 +175,23 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     </section>
 
     {showSummary && <section className="necta-overall-performance">
-      <h3>EXAMINATION CENTRE OVERALL PERFORMANCE</h3>
+      <h3>{tr("EXAMINATION CENTRE OVERALL PERFORMANCE", "UTENDAJI WA JUMLA WA KITUO")}</h3>
       <div className="table-scroll"><table className="results-table summary-table"><tbody>
         <tr><th>EXAMINATION CENTRE REGION</th><td>{centreData?.region || '—'}</td></tr>
-        <tr><th>TOTAL REGISTERED CANDIDATES</th><td>{registered}</td></tr>
-        <tr><th>TOTAL PASSED CANDIDATES</th><td>{passed}</td></tr>
+        <tr><th>{tr("TOTAL REGISTERED CANDIDATES", "JUMLA YA WANAFUNZI WALIOSAJILIWA")}</th><td>{registered}</td></tr>
+        <tr><th>{tr("TOTAL PASSED CANDIDATES", "JUMLA YA WALIOFAULU")}</th><td>{passed}</td></tr>
         <tr><th>EXAMINATION CENTRE GPA</th><td>{centreGpa} &nbsp; {overallGrade}</td></tr>
       </tbody></table></div>
 
-      <h3>EXAMINATION CENTRE DIVISION PERFORMANCE</h3>
+      <h3>{tr("EXAMINATION CENTRE DIVISION PERFORMANCE", "UTENDAJI WA DIVISION WA KITUO")}</h3>
       <div className="table-scroll"><table className="results-table summary-table performance-wide-table">
         <thead><tr><th>REGIST</th><th>ABSENT</th><th>SAT</th><th>WITHHELD</th><th>NO-CA</th><th>CLEAN</th><th>DIV I</th><th>DIV II</th><th>DIV III</th><th>DIV IV</th><th>DIV 0</th></tr></thead>
         <tbody><tr><td>{registered}</td><td>{absent}</td><td>{sat}</td><td>—</td><td>—</td><td>{clean}</td><td>{total('I')}</td><td>{total('II')}</td><td>{total('III')}</td><td>{total('IV')}</td><td>{total('0')}</td></tr></tbody>
       </table></div>
 
-      <h3>EXAMINATION CENTRE SUBJECTS PERFORMANCE</h3>
+      <h3>{tr("EXAMINATION CENTRE SUBJECTS PERFORMANCE", "UTENDAJI WA MASOMO WA KITUO")}</h3>
       <div className="table-scroll"><table className="results-table summary-table subjects-performance-table">
-        <thead><tr><th>CODE</th><th>SUBJECT NAME</th><th>REG</th><th>SAT</th><th>NO-CA</th><th>W/HD</th><th>CLEAN</th><th>PASS</th><th>GPA</th><th>COMPETENCY LEVEL</th></tr></thead>
+        <thead><tr><th>CODE</th><th>{tr("SUBJECT NAME", "JINA LA SOMO")}</th><th>REG</th><th>SAT</th><th>NO-CA</th><th>W/HD</th><th>CLEAN</th><th>PASS</th><th>GPA</th><th>{tr("COMPETENCY LEVEL", "KIWANGO CHA UMAHIRI")}</th></tr></thead>
         <tbody>{subjectPerformance.map(subject => <tr key={subject.name}>
           <td>—</td><td>{subjectNames[subject.name] || subject.name}</td><td>{registered}</td><td>{subject.sat}</td><td>—</td><td>—</td><td>{subject.clean}</td><td>{subject.pass}</td><td>{subject.gpa}</td><td>{subject.competency}</td>
         </tr>)}</tbody>
