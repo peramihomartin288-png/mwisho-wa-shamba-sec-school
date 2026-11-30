@@ -97,8 +97,8 @@ function Home() {
         <div className="hero-copy">
           <span className="hero-kicker"><span className="kicker-dot" /> KARIBU SHULENI</span>
           <h1>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h1>
-          <p className="hero-motto">{settings?.motto || 'Strive For Excellence'}</p>
-          <p className="hero-description">{settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.'}</p>
+          <p className="hero-motto">{language === 'en' ? (settings?.motto_en || settings?.motto || 'Strive For Excellence') : (settings?.motto || 'Strive For Excellence')}</p>
+          <p className="hero-description">{language === 'en' ? (settings?.about_short_en || settings?.about_short || 'We build knowledge, discipline and skills for a better future.') : (settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.')}</p>
           <div className="hero-actions">
             <a className="hero-button hero-button-primary" href="/kuhusu">{tr("Fahamu shule", "Discover the school")} <span aria-hidden="true">↗</span></a>
             <a className="hero-button hero-button-ghost" href="/mawasiliano">{tr("Wasiliana nasi", "Contact us")}</a>
@@ -130,10 +130,10 @@ function Home() {
             {announcements.map((ann) => (
               <article key={ann.id} className="home-info-card">
                 <div className="info-card-top"><span className="info-tag">{tr("TANGAZO", "ANNOUNCEMENT")}</span><span className="info-arrow">↗</span></div>
-                <h3>{ann.title}</h3>
-                <p>{ann.content}</p>
+                <h3>{language === 'en' ? (ann.title_en || ann.title) : ann.title}</h3>
+                <p>{language === 'en' ? (ann.content_en || ann.content) : ann.content}</p>
                 {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} />}
-                <small className="home-date">{new Date(ann.created_at).toLocaleDateString('sw-TZ')}</small>
+                <small className="home-date">{new Date(ann.created_at).toLocaleDateString(language === 'en' ? 'en-TZ' : 'sw-TZ')}</small>
               </article>
             ))}
           </div>
@@ -152,8 +152,8 @@ function Home() {
             {events.map((evt) => (
               <article key={evt.id} className="home-info-card event-card">
                 <div className="info-card-top"><span className="info-tag event-tag">{tr("TUKIO LA SHULE", "SCHOOL EVENT")}</span><span className="info-arrow">↗</span></div>
-                <h3>{evt.title}</h3>
-                <p>{evt.description}</p>
+                <h3>{language === 'en' ? (evt.title_en || evt.title) : evt.title}</h3>
+                <p>{language === 'en' ? (evt.description_en || evt.description) : evt.description}</p>
                 {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} />}
                 <small className="home-date">{tr("Tarehe: ", "Date: ")}{evt.event_date}</small>
               </article>

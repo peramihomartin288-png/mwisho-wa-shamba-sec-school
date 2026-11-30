@@ -36,7 +36,7 @@ function About() {
 
       {/* Maelezo ya Tovuti */}
       <div className="about-section">
-        <p>{settings?.about_short}</p>
+        <p>{language === 'en' ? (settings?.about_short_en || settings?.about_short) : settings?.about_short}</p>
       </div>
 
       {/* Ujumbe wa Mkuu wa Shule */}

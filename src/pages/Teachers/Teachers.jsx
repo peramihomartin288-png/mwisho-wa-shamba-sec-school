@@ -49,7 +49,7 @@ function Teachers() {
               </div>
               <div className="teacher-info">
                 <h3>{teacher.full_name}</h3>
-                <p className="teacher-role">{teacher.role} | {teacher.subject}</p>
+                <p className="teacher-role">{language === 'en' ? (teacher.role_en || teacher.role) : teacher.role} | {language === 'en' ? (teacher.subject_en || teacher.subject) : teacher.subject}</p>
                 <p className="teacher-bio">{teacher.bio ? teacher.bio.substring(0, 100) + '...' : tr("Maelezo hayapo.", "No biography available.")}</p>
               </div>
             </Link>
