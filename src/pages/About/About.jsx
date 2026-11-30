@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import './About.css';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 function About() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +31,7 @@ function About() {
   return (
     <div className="about-container">
       <div className="about-header">
-        <h1>Kuhusu Tovuti Yetu</h1>
+        <h1>{tr({tr("Kuhusu Tovuti Yetu", "About Our School")}, "About Our School")}</h1>
       </div>
 
       {/* Maelezo ya Tovuti */}
@@ -40,16 +43,16 @@ function About() {
       <div className="about-section headmaster-section">
         <div className="headmaster-image">
           {settings?.headmaster_image ? (
-            <img src={settings.headmaster_image} alt="Mkuu wa Shule" />
+            <img src={settings.headmaster_image} alt={tr("Mkuu wa Shule", "Headteacher")} />
           ) : (
-            <div className="placeholder-img">Picha</div>
+            <div className="placeholder-img">{tr({tr("Picha", "Photo")}, "Photo")}</div>
           )}
         </div>
         <div className="headmaster-message">
-          <h2>Ujumbe wa Mkuu wa Shule</h2>
+          <h2>{tr({tr("Ujumbe wa Mkuu wa Shule", "Headteacher's Message")}, "Headteacher's Message")}</h2>
           <p><strong>{settings?.headmaster_name}</strong></p>
           <p className="message-text">
-            {settings?.headmaster_message || 'Ujumbe wa Mkuu wa shule utawekwa hapa hivi karibuni.'}
+            {settings?.headmaster_message || tr("Ujumbe wa Mkuu wa shule utawekwa hapa hivi karibuni.", "The headteacher's message will be published here soon.")}
           </p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import './Home.css';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const getVideoEmbedUrl = (url = '') => {
   try {
@@ -33,13 +34,15 @@ const MediaPreview = ({ url, title = 'Media' }) => {
   if (!url) return null;
   const embedUrl = getVideoEmbedUrl(url);
   if (embedUrl) return <div className="media-frame" style={{ width: "100%", aspectRatio: "16 / 9", marginTop: "12px" }}><iframe style={{ width: "100%", height: "100%", border: 0, borderRadius: "12px" }} src={embedUrl} title={title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>;
-  if (isVideoUrl(url)) return <div className="media-frame" style={{ width: "100%", aspectRatio: "16 / 9", marginTop: "12px" }}><video style={{ width: "100%", maxHeight: "420px", borderRadius: "12px", background: "#000" }} src={url} controls playsInline preload="metadata">Browser yako haiwezi kucheza video hii.</video></div>;
+  if (isVideoUrl(url)) return <div className="media-frame" style={{ width: "100%", aspectRatio: "16 / 9", marginTop: "12px" }}><video style={{ width: "100%", maxHeight: "420px", borderRadius: "12px", background: "#000" }} src={url} controls playsInline preload="metadata">{tr({tr("Browser yako haiwezi kucheza video hii.", "Your browser cannot play this video.")}, "Your browser cannot play this video.")}</video></div>;
   if (isImageUrl(url)) return <a href={url} target="_blank" rel="noreferrer"><img className="media-image" style={{ display: "block", width: "100%", height: "auto", maxHeight: "none", objectFit: "contain", objectPosition: "center", borderRadius: "12px", background: "#f1f5f9" }} src={url} alt={title} loading="lazy" /></a>;
-  return <a href={url} target="_blank" rel="noreferrer">Fungua kiambatisho</a>;
+  return <a href={url} target="_blank" rel="noreferrer">{tr({tr("Fungua kiambatisho", "Open attachment")}, "Open attachment")}</a>;
 };
 
 
 function Home() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const [settings, setSettings] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
   const [events, setEvents] = useState([]);
@@ -97,36 +100,36 @@ function Home() {
           <p className="hero-motto">{settings?.motto || 'Strive For Excellence'}</p>
           <p className="hero-description">{settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.'}</p>
           <div className="hero-actions">
-            <a className="hero-button hero-button-primary" href="/kuhusu">Fahamu shule <span aria-hidden="true">↗</span></a>
-            <a className="hero-button hero-button-ghost" href="/mawasiliano">Wasiliana nasi</a>
+            <a className="hero-button hero-button-primary" href="/kuhusu">{tr("Fahamu shule", "Discover the school")} <span aria-hidden="true">↗</span></a>
+            <a className="hero-button hero-button-ghost" href="/mawasiliano">{tr({tr("Wasiliana nasi", "Contact us")}, "Contact us")}</a>
           </div>
         </div>
         <div className="hero-emblem" aria-hidden="true">
           <div className="emblem-ring"><span>MWISHO WA<br />SHAMBA</span><strong>✦</strong><small>SECONDARY SCHOOL</small></div>
-          <span className="emblem-caption">ELIMU • NIDHAMU • UBORA</span>
+          <span className="emblem-caption">{tr({tr("ELIMU • NIDHAMU • UBORA", "EDUCATION • DISCIPLINE • EXCELLENCE")}, "EDUCATION • DISCIPLINE • EXCELLENCE")}</span>
         </div>
-        <div className="hero-bottom-line"><span>SHULE YA SEKONDARI</span><span>MOMBO · KOROGWE · TANGA</span></div>
+        <div className="hero-bottom-line"><span>{tr({tr("SHULE YA SEKONDARI", "SECONDARY SCHOOL")}, "SECONDARY SCHOOL")}</span><span>MOMBO · KOROGWE · TANGA</span></div>
       </section>
 
-      <section className="home-shortcuts" aria-label="Huduma za haraka">
-        <a href="/matokeo" className="shortcut-card"><span className="shortcut-icon">▤</span><span><small>ANGALIA</small><strong>Matokeo</strong></span><b>↗</b></a>
-        <a href="/maktaba" className="shortcut-card"><span className="shortcut-icon">▣</span><span><small>JIFUNZE</small><strong>Maktaba</strong></span><b>↗</b></a>
-        <a href="/walimu" className="shortcut-card"><span className="shortcut-icon">♙</span><span><small>TUTAMBUE</small><strong>Walimu</strong></span><b>↗</b></a>
-        <a href="/mawasiliano" className="shortcut-card"><span className="shortcut-icon">⌖</span><span><small>TUPO HAPA</small><strong>Mawasiliano</strong></span><b>↗</b></a>
+      <section className="home-shortcuts" aria-label={tr("Huduma za haraka", "Quick links")}>
+        <a href="/matokeo" className="shortcut-card"><span className="shortcut-icon">▤</span><span><small>{tr({tr("ANGALIA", "EXPLORE")}, "EXPLORE")}</small><strong>Matokeo</strong></span><b>↗</b></a>
+        <a href="/maktaba" className="shortcut-card"><span className="shortcut-icon">▣</span><span><small>{tr({tr("JIFUNZE", "LEARN")}, "LEARN")}</small><strong>Maktaba</strong></span><b>↗</b></a>
+        <a href="/walimu" className="shortcut-card"><span className="shortcut-icon">♙</span><span><small>{tr({tr("TUTAMBUE", "MEET US")}, "MEET US")}</small><strong>Walimu</strong></span><b>↗</b></a>
+        <a href="/mawasiliano" className="shortcut-card"><span className="shortcut-icon">⌖</span><span><small>{tr({tr("TUPO HAPA", "FIND US")}, "FIND US")}</small><strong>Mawasiliano</strong></span><b>↗</b></a>
       </section>
 
       <section className="home-section">
         <div className="section-heading">
-          <div><span className="section-eyebrow">TAARIFA ZA SHULE</span><h2>Habari na matangazo</h2><p>Fuatilia taarifa muhimu kutoka shuleni.</p></div>
+          <div><span className="section-eyebrow">{tr({tr("TAARIFA ZA SHULE", "SCHOOL NEWS")}, "SCHOOL NEWS")}</span><h2>{tr({tr("Habari na matangazo", "News and announcements")}, "News and announcements")}</h2><p>{tr({tr("Fuatilia taarifa muhimu kutoka shuleni.", "Stay informed about important school updates.")}, "Stay informed about important school updates.")}</p></div>
           <span className="section-mark">01 / TAARIFA</span>
         </div>
         {announcements.length === 0 ? (
-          <p className="home-empty">Hakuna matangazo mapya kwa sasa.</p>
+          <p className="home-empty">{tr({tr("Hakuna matangazo mapya kwa sasa.", "There are no new announcements at the moment.")}, "There are no new announcements at the moment.")}</p>
         ) : (
           <div className="home-card-grid">
             {announcements.map((ann) => (
               <article key={ann.id} className="home-info-card">
-                <div className="info-card-top"><span className="info-tag">TANGAZO</span><span className="info-arrow">↗</span></div>
+                <div className="info-card-top"><span className="info-tag">{tr({tr("TANGAZO", "ANNOUNCEMENT")}, "ANNOUNCEMENT")}</span><span className="info-arrow">↗</span></div>
                 <h3>{ann.title}</h3>
                 <p>{ann.content}</p>
                 {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} />}
@@ -139,20 +142,20 @@ function Home() {
 
       <section className="home-section events-section">
         <div className="section-heading">
-          <div><span className="section-eyebrow">MAISHA YA SHULE</span><h2>Matukio yanayoendelea</h2><p>Matukio na shughuli mbalimbali za shule.</p></div>
+          <div><span className="section-eyebrow">{tr({tr("MAISHA YA SHULE", "SCHOOL LIFE")}, "SCHOOL LIFE")}</span><h2>{tr({tr("Matukio yanayoendelea", "Upcoming events")}, "Upcoming events")}</h2><p>{tr({tr("Matukio na shughuli mbalimbali za shule.", "Discover school events and activities.")}, "Discover school events and activities.")}</p></div>
           <span className="section-mark">02 / MATUKIO</span>
         </div>
         {events.length === 0 ? (
-          <p className="home-empty">Hakuna matukio mapya kwa sasa.</p>
+          <p className="home-empty">{tr({tr("Hakuna matukio mapya kwa sasa.", "There are no upcoming events at the moment.")}, "There are no upcoming events at the moment.")}</p>
         ) : (
           <div className="home-card-grid">
             {events.map((evt) => (
               <article key={evt.id} className="home-info-card event-card">
-                <div className="info-card-top"><span className="info-tag event-tag">TUKIO LA SHULE</span><span className="info-arrow">↗</span></div>
+                <div className="info-card-top"><span className="info-tag event-tag">{tr({tr("TUKIO LA SHULE", "SCHOOL EVENT")}, "SCHOOL EVENT")}</span><span className="info-arrow">↗</span></div>
                 <h3>{evt.title}</h3>
                 <p>{evt.description}</p>
                 {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} />}
-                <small className="home-date">Tarehe: {evt.event_date}</small>
+                <small className="home-date">{tr("Tarehe: ", "Date: ")}{evt.event_date}</small>
               </article>
             ))}
           </div>
@@ -160,8 +163,8 @@ function Home() {
       </section>
 
       <section className="home-closing">
-        <div><span className="section-eyebrow">MWISHO WA SHAMBA SECONDARY SCHOOL</span><h2>Maarifa yanayofungua milango ya kesho.</h2></div>
-        <a href="/kuhusu">Jifunze zaidi <span aria-hidden="true">→</span></a>
+        <div><span className="section-eyebrow">MWISHO WA SHAMBA SECONDARY SCHOOL</span><h2>{tr({tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}, "Knowledge that opens the doors to tomorrow.")}</h2></div>
+        <a href="/kuhusu">{tr("Jifunze zaidi", "Learn more")} <span aria-hidden="true">→</span></a>
       </section>
     </main>
   );
