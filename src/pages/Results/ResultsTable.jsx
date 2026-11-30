@@ -1,6 +1,8 @@
 function ResultsTable({ results, loading, category, searchType, centreData, resultMode }) {
-  if (loading) return <p className="loading-text">Inatafuta matokeo...</p>;
-  if (!results.length) return <p className="empty-msg">Hakuna matokeo yaliyopatikana.</p>;
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
+  if (loading) return <p className="loading-text">{tr({tr("Inatafuta matokeo...", "Searching results...")}, "Searching results...")}</p>;
+  if (!results.length) return <p className="empty-msg">{tr({tr("Hakuna matokeo yaliyopatikana.", "No results were found.")}, "No results were found.")}</p>;
   
   const showSummary = searchType === 'list';
   const full = resultMode === 'fullterminal' || resultMode === 'fullannual';
@@ -158,7 +160,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     </section>}
 
     <section className="necta-candidates-section">
-      <h3>ORODHA YA MATOKEO (WANAFUNZI)</h3>
+      <h3>{tr({tr("ORODHA YA MATOKEO (WANAFUNZI)", "CANDIDATE RESULTS")}, "CANDIDATE RESULTS")}</h3>
       <div className="table-scroll"><table className="results-table main-table">
         <thead><tr><th>CNO</th><th>SEX</th><th>AGCT</th><th>DIV</th><th>DETAILED SUBJECTS</th></tr></thead>
         <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
