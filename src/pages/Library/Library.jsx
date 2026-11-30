@@ -17,37 +17,36 @@ const getVideoEmbedUrl = (url = '') => {
   } catch { return null; }
   return null;
 };
+
 const isVideoUrl = (url = '') => /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(url) || !!getVideoEmbedUrl(url);
-const isImageUrl = (url = "") => {
+const isImageUrl = (url = '') => {
   if (!url) return false;
   const lowerUrl = url.toLowerCase();
-  if (lowerUrl.includes(".pdf") || lowerUrl.includes("/pdf")) return false;
+  if (lowerUrl.includes('.pdf') || lowerUrl.includes('/pdf')) return false;
   return /\.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?)($|\?)/i.test(lowerUrl);
 };
 
-const MediaPreview = ({ url, title = "Media", fileType = "" }) => {
+const MediaPreview = ({ url, title = 'Media', fileType = '' }) => {
   if (!url) return null;
-  if (fileType.toLowerCase() === "pdf" || url.toLowerCase().includes(".pdf") || url.toLowerCase().includes("/pdf")) {
-    return <div style={{ marginTop: "12px", width: "100%", height: "500px" }}><iframe src={url} title={title} style={{ width: "100%", height: "100%", border: "none", borderRadius: "12px" }} /></div>;
+  if (fileType.toLowerCase() === 'pdf' || url.toLowerCase().includes('.pdf') || url.toLowerCase().includes('/pdf')) {
+    return <div className="library-pdf-preview"><iframe src={url} title={title} /></div>;
   }
   const embedUrl = getVideoEmbedUrl(url);
-  if (embedUrl) return <div style={{ marginTop: "12px", width: "100%", aspectRatio: "16/9" }}><iframe src={embedUrl} title={title} style={{ width: "100%", height: "100%", border: "none", borderRadius: "12px" }} allowFullScreen /></div>;
-  if (isVideoUrl(url)) return <div style={{ marginTop: "12px", width: "100%" }}><video src={url} controls style={{ width: "100%", maxHeight: "420px", borderRadius: "12px", background: "#000" }} /></div>;
-  if (isImageUrl(url)) return <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={title} loading="lazy" style={{ display: "block", width: "100%", height: "auto", maxHeight: "none", borderRadius: "12px", objectFit: "contain" }} /></a>;
-  return <a href={url} target="_blank" rel="noreferrer" className="download-btn" download>Pakua / Fungua</a>;
+  if (embedUrl) return <div className="library-video-preview"><iframe src={embedUrl} title={title} allowFullScreen /></div>;
+  if (isVideoUrl(url)) return <div className="library-video-preview"><video src={url} controls /></div>;
+  if (isImageUrl(url)) return <a className="library-image-preview" href={url} target="_blank" rel="noreferrer"><img src={url} alt={title} loading="lazy" /></a>;
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="download-btn" download>Pakua / Fungua</a>;
 };
-
 
 function Library() {
   const [files, setFiles] = useState([]);
   const [allSubjects, setAllSubjects] = useState([]);
   const [allForms, setAllForms] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // Hali ya Vichujio
   const [selectedForm, setSelectedForm] = useState('Zote');
   const [selectedSubject, setSelectedSubject] = useState('Zote');
   const [fileType, setFileType] = useState('Zote');
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -56,90 +55,113 @@ function Library() {
         supabase.from('subjects').select('*').order('name'),
         supabase.from('forms').select('*').order('name')
       ]);
-
       if (filesRes.data) setFiles(filesRes.data);
       if (subjectsRes.data) setAllSubjects(subjectsRes.data);
       if (formsRes.data) setAllForms(formsRes.data);
-      
       setLoading(false);
     };
     fetchData();
   }, []);
 
-  // 1. Tafuta masomo yaliyopo kwenye faili za kidato kilichochaguliwa
   const availableSubjects = allSubjects.filter(subject => {
-    if (selectedForm === 'Zote') return true; 
+    if (selectedForm === 'Zote') return true;
     return files.some(file => file.form === selectedForm && file.subject === subject.name);
   });
 
-  // 2. Kama mtumiaji akibadilisha Kidato, na Somo alilochagua awali halipo, linaondolewa
   useEffect(() => {
-    if (selectedSubject !== 'Zote') {
-      const isSubjectAvailable = availableSubjects.some(sub => sub.name === selectedSubject);
-      if (!isSubjectAvailable) {
-        setSelectedSubject('Zote');
-      }
+    if (selectedSubject !== 'Zote' && !availableSubjects.some(sub => sub.name === selectedSubject)) {
+      setSelectedSubject('Zote');
     }
   }, [selectedForm, availableSubjects, selectedSubject]);
 
-  // 3. Kuchuja faili za mwisho
   const filteredFiles = files.filter(file => {
     const matchForm = selectedForm === 'Zote' || file.form === selectedForm;
     const matchSubject = selectedSubject === 'Zote' || file.subject === selectedSubject;
     const matchType = fileType === 'Zote' || file.file_type === fileType;
-    return matchForm && matchSubject && matchType;
+    const query = searchTerm.trim().toLocaleLowerCase();
+    const matchSearch = !query || [file.title, file.subject, file.form, file.file_type]
+      .some(value => String(value || '').toLocaleLowerCase().includes(query));
+    return matchForm && matchSubject && matchType && matchSearch;
   });
 
+  const resetFilters = () => {
+    setSelectedForm('Zote');
+    setSelectedSubject('Zote');
+    setFileType('Zote');
+    setSearchTerm('');
+  };
+
   return (
-    <div className="library-container">
-      <h1>Maktaba ya Shule</h1>
-      <p className="library-desc">Pakua Notes na Mitihani ya Zamani (Past Papers) hapa.</p>
+    <section className="library-container">
+      <header className="library-hero">
+        <div className="library-hero-copy">
+          <span className="library-eyebrow">KITUO CHA KUJIFUNZIA</span>
+          <h1>Maktaba ya Shule</h1>
+          <p>Maarifa yako, safari yako. Pata notes, mitihani ya zamani, video na nyenzo nyingine za kujifunzia sehemu moja.</p>
+          <div className="library-hero-meta"><span>📚 Rasilimali za masomo</span><span>✦ Jifunze wakati wowote</span></div>
+        </div>
+        <div className="library-hero-art" aria-hidden="true"><span>📖</span><i>✦</i><b>LEARN</b></div>
+      </header>
 
-      {/* Vichujio */}
-      <div className="filters">
-        <select value={selectedForm} onChange={(e) => setSelectedForm(e.target.value)}>
-          <option value="Zote">Kidato (Zote)</option>
-          {allForms.map(f => (
-            <option key={f.id} value={f.name}>{f.name}</option>
-          ))}
-        </select>
-
-        <select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)}>
-          <option value="Zote">Somo (Zote)</option>
-          {availableSubjects.map(s => (
-            <option key={s.id} value={s.name}>{s.name}</option>
-          ))}
-        </select>
-
-        <select value={fileType} onChange={(e) => setFileType(e.target.value)}>
-          <option value="Zote">Aina (Zote)</option>
-          <option value="Notes">Notes</option>
-          <option value="Past Paper">Past Paper</option>
-          <option value="VIDEO">Video</option>
-          <option value="IMAGE">Picha</option>
-        </select>
+      <div className="library-section-heading">
+        <div><span className="library-eyebrow">CHAGUA UNACHOHITAJI</span><h2>Rasilimali za kujifunzia</h2></div>
+        <span className="library-count">{loading ? 'Inapakia...' : files.length + ' jumla'}</span>
       </div>
 
-      {/* Orodha ya Faili */}
+      <div className="library-toolbar">
+        <label className="library-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Tafuta somo, kidato au jina la faili..." />
+        </label>
+        <div className="filters">
+          <select aria-label="Chagua kidato" value={selectedForm} onChange={e => setSelectedForm(e.target.value)}>
+            <option value="Zote">Kidato: Vyote</option>
+            {allForms.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
+          </select>
+          <select aria-label="Chagua somo" value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}>
+            <option value="Zote">Somo: Yote</option>
+            {availableSubjects.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+          </select>
+          <select aria-label="Chagua aina ya nyenzo" value={fileType} onChange={e => setFileType(e.target.value)}>
+            <option value="Zote">Aina: Zote</option>
+            <option value="Notes">Notes</option>
+            <option value="Past Paper">Past Paper</option>
+            <option value="VIDEO">Video</option>
+            <option value="IMAGE">Picha</option>
+          </select>
+        </div>
+        <button className="library-reset" type="button" onClick={resetFilters}>Futa vichujio</button>
+      </div>
+
+      <div className="library-results-line">
+        <span>{loading ? 'Tafadhali subiri...' : 'Inaonyesha ' + filteredFiles.length + ' kati ya ' + files.length + ' nyenzo'}</span>
+      </div>
+
       {loading ? (
-        <div className="skeleton skeleton-list"></div>
+        <div className="library-loading-grid"><div /><div /><div /></div>
       ) : filteredFiles.length === 0 ? (
-        <p className="empty-msg">Hakuna faili zilizopatikana kwa vichujio hivi.</p>
+        <div className="library-empty"><span>📂</span><h3>Hakuna nyenzo zilizopatikana</h3><p>Jaribu kubadilisha maneno ya utafutaji au vichujio ulivyochagua.</p><button type="button" onClick={resetFilters}>Onyesha nyenzo zote</button></div>
       ) : (
         <div className="file-list">
-          {filteredFiles.map((file) => (
-            <div key={file.id} className="file-card">
-              <div className="file-icon">{file.file_type === 'VIDEO' ? '🎬' : file.file_type === 'IMAGE' ? '🖼️' : '📄'}</div>
+          {filteredFiles.map(file => (
+            <article key={file.id} className="file-card">
+              <div className="file-card-top">
+                <span className="file-icon">{file.file_type === 'VIDEO' ? '▶' : file.file_type === 'IMAGE' ? '▧' : '▤'}</span>
+                <span className="file-type-label">{file.file_type || 'Nyenzo'}</span>
+              </div>
               <div className="file-info">
                 <h3>{file.title}</h3>
-                <p>{file.form} | {file.subject} | {file.file_type}</p>
+                <div className="file-tags"><span>{file.form || 'Kidato'}</span><span>{file.subject || 'Somo'}</span></div>
               </div>
-              {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url) ? <MediaPreview url={file.file_url} title={file.title} fileType={file.file_type} /> : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download>Pakua</a>}
-            </div>
+              {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url)
+                ? <MediaPreview url={file.file_url} title={file.title} fileType={file.file_type} />
+                : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download><span>↓</span> Pakua nyenzo</a>}
+            </article>
           ))}
         </div>
       )}
-    </div>
+      <footer className="library-note"><span>💡</span><p>Chagua kidato na somo ili kupata nyenzo zinazohusiana na mada unayosoma.</p></footer>
+    </section>
   );
 }
 
