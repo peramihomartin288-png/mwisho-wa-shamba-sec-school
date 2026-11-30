@@ -67,7 +67,7 @@ function TeacherProfile() {
     }
 
     const name = teacher.full_name || 'Mwalimu';
-    const roleSubject = [teacher.role, teacher.subject].filter(Boolean).join(' | ');
+    const roleSubject = [language === 'en' ? teacher.role_en || teacher.role : teacher.role, language === 'en' ? teacher.subject_en || teacher.subject : teacher.subject].filter(Boolean).join(' | ');
     const title = `${name}${roleSubject ? ` – ${roleSubject}` : ''} | Walimu wa Mwisho wa Shamba`;
     const bio = (teacher.bio || `Wasifu wa ${name}, mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.`).replace(/\\s+/g, ' ').trim();
     const description = bio.length > 155 ? `${bio.slice(0, 152).trim()}...` : bio;
@@ -102,7 +102,7 @@ function TeacherProfile() {
             <div className="placeholder-img profile-img">{tr("Picha", "Photo")}</div>
           )}
           <h1>{teacher.full_name}</h1>
-          <p className="profile-role">{teacher.role} | {teacher.subject}</p>
+          <p className="profile-role">{language === 'en' ? teacher.role_en || teacher.role : teacher.role} | {language === 'en' ? teacher.subject_en || teacher.subject : teacher.subject}</p>
         </div>
 
         <div className="profile-body">

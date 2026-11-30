@@ -82,7 +82,7 @@ function Library() {
     const matchSubject = selectedSubject === 'Zote' || file.subject === selectedSubject;
     const matchType = fileType === 'Zote' || file.file_type === fileType;
     const query = searchTerm.trim().toLocaleLowerCase();
-    const matchSearch = !query || [file.title, file.subject, file.form, file.file_type]
+    const matchSearch = !query || [file.title, file.title_en, file.subject, file.subject_en, file.form, file.file_type]
       .some(value => String(value || '').toLocaleLowerCase().includes(query));
     return matchForm && matchSubject && matchType && matchSearch;
   });
@@ -123,7 +123,7 @@ function Library() {
           </select>
           <select aria-label={tr("Chagua somo", "Select a subject")} value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}>
             <option value="Zote">{tr("Somo: Yote", "Subject: All")}</option>
-            {availableSubjects.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+            {availableSubjects.map(s => <option key={s.id} value={s.name}>{language === 'en' ? s.name_en || s.name : s.name}</option>)}
           </select>
           <select aria-label={tr("Chagua aina ya nyenzo", "Select resource type")} value={fileType} onChange={e => setFileType(e.target.value)}>
             <option value="Zote">{tr("Aina: Zote", "Type: All")}</option>
@@ -153,11 +153,11 @@ function Library() {
                 <span className="file-type-label">{file.file_type || tr("Nyenzo", "Resource")}</span>
               </div>
               <div className="file-info">
-                <h3>{file.title}</h3>
+                <h3>{language === 'en' ? file.title_en || file.title : file.title}</h3>
                 <div className="file-tags"><span>{file.form || tr("Kidato", "Form")}</span><span>{file.subject || tr("Somo", "Subject")}</span></div>
               </div>
               {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url)
-                ? <MediaPreview url={file.file_url} title={file.title} fileType={file.file_type} />
+                ? <MediaPreview url={file.file_url} title={language === 'en' ? file.title_en || file.title : file.title} fileType={file.file_type} />
                 : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download><span>↓</span> Pakua nyenzo</a>}
             </article>
           ))}
