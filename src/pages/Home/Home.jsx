@@ -87,78 +87,83 @@ function Home() {
   }
 
   return (
-    <div className="home-container">
-      {/* HERO SECTION */}
-      <div className="hero-section">
-        <div className="hero-content">
-          <h1>{settings ? settings.school_name : 'Karibu Mwisho wa Shamba Secondary School'}</h1>
-          <p className="motto">{settings ? settings.motto : 'Strive For Excel'}</p>
-          <p className="about-short">{settings ? settings.about_short : 'Shule yetu inajivunia kutoa elimu bora kwa wanafunzi wetu.'}</p>
+    <main className="home-container home-refresh">
+      <section className="home-hero">
+        <div className="hero-orb hero-orb-one" aria-hidden="true" />
+        <div className="hero-orb hero-orb-two" aria-hidden="true" />
+        <div className="hero-copy">
+          <span className="hero-kicker"><span className="kicker-dot" /> KARIBU SHULENI</span>
+          <h1>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h1>
+          <p className="hero-motto">{settings?.motto || 'Strive For Excellence'}</p>
+          <p className="hero-description">{settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.'}</p>
+          <div className="hero-actions">
+            <a className="hero-button hero-button-primary" href="/kuhusu">Fahamu shule <span aria-hidden="true">↗</span></a>
+            <a className="hero-button hero-button-ghost" href="/mawasiliano">Wasiliana nasi</a>
+          </div>
         </div>
-      </div>
+        <div className="hero-emblem" aria-hidden="true">
+          <div className="emblem-ring"><span>MWISHO WA<br />SHAMBA</span><strong>✦</strong><small>SECONDARY SCHOOL</small></div>
+          <span className="emblem-caption">ELIMU • NIDHAMU • UBORA</span>
+        </div>
+        <div className="hero-bottom-line"><span>SHULE YA SEKONDARI</span><span>MOMBO · KOROGWE · TANGA</span></div>
+      </section>
 
-      {/* VITUFE VYA HARAKA */}
-      <div className="quick-links">
-        <a href="/matokeo" className="quick-card">
-          <span className="icon">📊</span>
-          <h3>Matokeo</h3>
-        </a>
-        <a href="/maktaba" className="quick-card">
-          <span className="icon">📚</span>
-          <h3>Maktaba</h3>
-        </a>
-        <a href="/walimu" className="quick-card">
-          <span className="icon">👨‍🏫</span>
-          <h3>Walimu</h3>
-        </a>
-        <a href="/mawasiliano" className="quick-card">
-          <span className="icon">📞</span>
-          <h3>Mawasiliano</h3>
-        </a>
-      </div>
+      <section className="home-shortcuts" aria-label="Huduma za haraka">
+        <a href="/matokeo" className="shortcut-card"><span className="shortcut-icon">▤</span><span><small>ANGALIA</small><strong>Matokeo</strong></span><b>↗</b></a>
+        <a href="/maktaba" className="shortcut-card"><span className="shortcut-icon">▣</span><span><small>JIFUNZE</small><strong>Maktaba</strong></span><b>↗</b></a>
+        <a href="/walimu" className="shortcut-card"><span className="shortcut-icon">♙</span><span><small>TUTAMBUE</small><strong>Walimu</strong></span><b>↗</b></a>
+        <a href="/mawasiliano" className="shortcut-card"><span className="shortcut-icon">⌖</span><span><small>TUPO HAPA</small><strong>Mawasiliano</strong></span><b>↗</b></a>
+      </section>
 
-      {/* MATANGAZO */}
-      <div className="section">
-        <div className="section-header">
-          <h2>Matangazo ya Hivi Punde</h2>
+      <section className="home-section">
+        <div className="section-heading">
+          <div><span className="section-eyebrow">TAARIFA ZA SHULE</span><h2>Habari na matangazo</h2><p>Fuatilia taarifa muhimu kutoka shuleni.</p></div>
+          <span className="section-mark">01 / TAARIFA</span>
         </div>
         {announcements.length === 0 ? (
-          <p className="empty-msg">Hakuna matangazo kwa sasa.</p>
+          <p className="home-empty">Hakuna matangazo mapya kwa sasa.</p>
         ) : (
-          <div className="grid">
+          <div className="home-card-grid">
             {announcements.map((ann) => (
-              <div key={ann.id} className="card">
+              <article key={ann.id} className="home-info-card">
+                <div className="info-card-top"><span className="info-tag">TANGAZO</span><span className="info-arrow">↗</span></div>
                 <h3>{ann.title}</h3>
                 <p>{ann.content}</p>
                 {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} />}
-                <small className="date-text">{new Date(ann.created_at).toLocaleDateString('sw-TZ')}</small>
-              </div>
+                <small className="home-date">{new Date(ann.created_at).toLocaleDateString('sw-TZ')}</small>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* MATUKIO */}
-      <div className="section">
-        <div className="section-header">
-          <h2>Matukio ya Shule</h2>
+      <section className="home-section events-section">
+        <div className="section-heading">
+          <div><span className="section-eyebrow">MAISHA YA SHULE</span><h2>Matukio yanayoendelea</h2><p>Matukio na shughuli mbalimbali za shule.</p></div>
+          <span className="section-mark">02 / MATUKIO</span>
         </div>
         {events.length === 0 ? (
-          <p className="empty-msg">Hakuna matukio kwa sasa.</p>
+          <p className="home-empty">Hakuna matukio mapya kwa sasa.</p>
         ) : (
-          <div className="grid">
+          <div className="home-card-grid">
             {events.map((evt) => (
-              <div key={evt.id} className="card">
+              <article key={evt.id} className="home-info-card event-card">
+                <div className="info-card-top"><span className="info-tag event-tag">TUKIO LA SHULE</span><span className="info-arrow">↗</span></div>
                 <h3>{evt.title}</h3>
                 <p>{evt.description}</p>
                 {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} />}
-                <small className="date-text">Tarehe: {evt.event_date}</small>
-              </div>
+                <small className="home-date">Tarehe: {evt.event_date}</small>
+              </article>
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </section>
+
+      <section className="home-closing">
+        <div><span className="section-eyebrow">MWISHO WA SHAMBA SECONDARY SCHOOL</span><h2>Maarifa yanayofungua milango ya kesho.</h2></div>
+        <a href="/kuhusu">Jifunze zaidi <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
   );
 }
 
