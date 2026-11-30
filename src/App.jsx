@@ -163,10 +163,11 @@ function AppContent() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">{language === 'en' ? 'Skip to main content' : 'Ruka kwenye maudhui makuu'}</a>
       <Navbar toggleSidebar={toggleSidebar} showMenu={!isStudentResultView} />
       {!isStudentResultView && <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />}
       <div className={`page-wrapper ${isStudentResultView ? 'results-view-mode' : ''}`}>
-        <div className="main-content">
+        <div className="main-content" id="main-content" tabIndex="-1">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/kuhusu" element={<About />} />
@@ -189,7 +190,8 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 3000);
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setLoading(false), prefersReducedMotion ? 0 : 650);
     return () => clearTimeout(timer);
   }, []);
 
