@@ -12,6 +12,7 @@ import ViewResults from './pages/Results/ViewResults';
 import Sidebar from './components/Sidebar/Sidebar';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
+import { useLanguage } from './i18n/LanguageContext';
 
 const SITE_URL = 'https://www.mwiseco.us.ci';
 const DEFAULT_TITLE = 'Mwisho wa Shamba Secondary School | Shule ya Sekondari Mombo';
@@ -45,6 +46,35 @@ const PAGE_SEO = {
   },
 };
 
+
+const PAGE_SEO_EN = {
+  '/': {
+    title: 'Mwisho wa Shamba Secondary School | Official School Website',
+    description: 'Official website of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania. NECTA Centre Number S3375.',
+    robots: 'index, follow, max-image-preview:large',
+  },
+  '/kuhusu': {
+    title: 'About the School | Mwisho wa Shamba Secondary School',
+    description: 'Learn about the history, leadership, vision and key information of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+  },
+  '/walimu': {
+    title: 'Teachers and Staff | Mwisho wa Shamba Secondary School',
+    description: 'Meet the teachers of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+  },
+  '/maktaba': {
+    title: 'Learning Resources and Past Papers | Mwisho wa Shamba Secondary School',
+    description: 'Access notes, past papers, videos and learning resources from Mwisho wa Shamba Secondary School.',
+  },
+  '/mawasiliano': {
+    title: 'Contact the School | Mwisho wa Shamba Secondary School',
+    description: 'Contact Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania.',
+  },
+  '/matokeo': {
+    title: 'Examination Results | NECTA and School Results | Mwisho wa Shamba',
+    description: 'Find Form Two (FTNA), Form Four (CSEE) and internal school examination results from Mwisho wa Shamba Secondary School.',
+  },
+};
+
 function setMetaTag(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
   if (!element) {
@@ -57,26 +87,27 @@ function setMetaTag(attribute, key, content) {
 
 function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { language } = useLanguage();
   const location = useLocation();
   const isStudentResultView = /^\/matokeo\/(necta|shule)\/view\//.test(location.pathname);
 
   useEffect(() => {
     const path = location.pathname.replace(/\/$/, '') || '/';
-    const page = PAGE_SEO[path] || (
+    const page = (language === 'en' ? PAGE_SEO_EN[path] : PAGE_SEO[path]) || (
       /^\/walimu\/[^/]+$/.test(path)
         ? {
-            title: 'Wasifu wa Mwalimu | Mwisho wa Shamba Secondary School',
-            description: 'Taarifa za mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+            title: language === 'en' ? 'Teacher Profile | Mwisho wa Shamba Secondary School' : 'Wasifu wa Mwalimu | Mwisho wa Shamba Secondary School',
+            description: language === 'en' ? 'Teacher information from Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.' : 'Taarifa za mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
           }
         : null
     );
 
     // Matokeo ya mwanafunzi ni taarifa binafsi; yasiorodheshwe kwenye injini za utafutaji.
     const title = isStudentResultView
-      ? 'Matokeo ya Mwanafunzi | Mwisho wa Shamba Secondary School'
+      ? (language === 'en' ? 'Student Results | Mwisho wa Shamba Secondary School' : 'Matokeo ya Mwanafunzi | Mwisho wa Shamba Secondary School')
       : (page?.title || DEFAULT_TITLE);
     const description = isStudentResultView
-      ? 'Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa shule.'
+      ? (language === 'en' ? 'Student results are available through the school results page.' : 'Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa shule.')
       : (page?.description || DEFAULT_DESCRIPTION);
     const robots = isStudentResultView
       ? 'noindex, nofollow'
@@ -91,7 +122,7 @@ function AppContent() {
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', canonical);
-    setMetaTag('property', 'og:locale', 'sw_TZ');
+    setMetaTag('property', 'og:locale', language === 'en' ? 'en_GB' : 'sw_TZ');
     setMetaTag('property', 'og:image', `${SITE_URL}/logo.png`);
     setMetaTag('name', 'twitter:card', 'summary');
     setMetaTag('name', 'twitter:title', title);
@@ -122,11 +153,11 @@ function AppContent() {
         name: title,
         description,
         url: canonical,
-        inLanguage: 'sw',
+        inLanguage: language === 'en' ? 'en' : 'sw',
         isPartOf: { '@type': 'WebSite', name: 'Mwisho wa Shamba Secondary School', url: `${SITE_URL}/` },
       });
     }
-  }, [location.pathname, isStudentResultView]);
+  }, [location.pathname, isStudentResultView, language]);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
