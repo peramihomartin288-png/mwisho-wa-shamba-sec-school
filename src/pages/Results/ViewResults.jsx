@@ -77,7 +77,7 @@ function ViewResults() {
   const labels = { march: 'Midterm (Machi)', june: 'Terminal (Juni)', fullterminal: 'Full Terminal', october: 'Midannual (Oktoba)', december: 'Annual (Desemba)', fullannual: 'Full Annual' };
 
   return <div className="results-container" style={{ paddingTop: '20px' }}>
-    <button className="back-btn" onClick={() => navigate('/matokeo')}>{tr({tr("← Rudi kwenye Utafutaji", "← Back to Search")}, "← Back to Search")}</button>
+    <button className="back-btn" onClick={() => navigate('/matokeo')}>{tr("← Rudi kwenye Utafutaji", "← Back to Search")}</button>
     <div className="results-header-info" style={{ marginBottom: '20px', background: '#002b5e', color: 'white', padding: '15px', borderRadius: '8px' }}>
       <h2>{isNecta ? tr("Matokeo ya NECTA", "NECTA Results") : `Matokeo ya Shule — ${isCustom ? customLabel : (labels[mode] || '')}`}</h2>
       <p>{tr("Mwaka:", "Year:")} {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>

@@ -87,26 +87,26 @@ function TeacherProfile() {
     setCanonical(canonical);
   }, [teacher, loading, id]);
 
-  if (loading) return <div className="teachers-container"><p>{tr({tr("Inapakia...", "Loading...")}, "Loading...")}</p></div>;
-  if (!teacher) return <div className="teachers-container"><p>{tr({tr("Mwalimu hakupatikana.", "Teacher not found.")}, "Teacher not found.")}</p></div>;
+  if (loading) return <div className="teachers-container"><p>{tr("Inapakia...", "Loading...")}</p></div>;
+  if (!teacher) return <div className="teachers-container"><p>{tr("Mwalimu hakupatikana.", "Teacher not found.")}</p></div>;
 
   return (
     <div className="teacher-profile-container">
-      <Link to="/walimu" className="back-btn">{tr({tr("← Rudi kwa Walimu", "← Back to Teachers")}, "← Back to Teachers")}</Link>
+      <Link to="/walimu" className="back-btn">{tr("← Rudi kwa Walimu", "← Back to Teachers")}</Link>
 
       <div className="profile-card">
         <div className="profile-header">
           {teacher.image_url ? (
             <img src={teacher.image_url} alt={teacher.full_name} className="profile-img" onError={(e) => e.currentTarget.style.display = "none"} />
           ) : (
-            <div className="placeholder-img profile-img">{tr({tr("Picha", "Photo")}, "Photo")}</div>
+            <div className="placeholder-img profile-img">{tr("Picha", "Photo")}</div>
           )}
           <h1>{teacher.full_name}</h1>
           <p className="profile-role">{teacher.role} | {teacher.subject}</p>
         </div>
 
         <div className="profile-body">
-          <h3>{tr({tr("Wasifu", "Biography")}, "Biography")}</h3>
+          <h3>{tr("Wasifu", "Biography")}</h3>
           <p>{teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet.")}</p>
         </div>
       </div>
