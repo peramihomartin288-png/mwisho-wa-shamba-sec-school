@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import './Library.css';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 const getVideoEmbedUrl = (url = '') => {
   try {
@@ -35,10 +36,12 @@ const MediaPreview = ({ url, title = 'Media', fileType = '' }) => {
   if (embedUrl) return <div className="library-video-preview"><iframe src={embedUrl} title={title} allowFullScreen /></div>;
   if (isVideoUrl(url)) return <div className="library-video-preview"><video src={url} controls /></div>;
   if (isImageUrl(url)) return <a className="library-image-preview" href={url} target="_blank" rel="noreferrer"><img src={url} alt={title} loading="lazy" /></a>;
-  return <a href={url} target="_blank" rel="noopener noreferrer" className="download-btn" download>Pakua / Fungua</a>;
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="download-btn" download>{tr({tr("Pakua / Fungua", "Download / Open")}, "Download / Open")}</a>;
 };
 
 function Library() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const [files, setFiles] = useState([]);
   const [allSubjects, setAllSubjects] = useState([]);
   const [allForms, setAllForms] = useState([]);
@@ -95,63 +98,63 @@ function Library() {
     <section className="library-container">
       <header className="library-hero">
         <div className="library-hero-copy">
-          <span className="library-eyebrow">KITUO CHA KUJIFUNZIA</span>
-          <h1>Maktaba ya Shule</h1>
-          <p>Maarifa yako, safari yako. Pata notes, mitihani ya zamani, video na nyenzo nyingine za kujifunzia sehemu moja.</p>
-          <div className="library-hero-meta"><span>📚 Rasilimali za masomo</span><span>✦ Jifunze wakati wowote</span></div>
+          <span className="library-eyebrow">{tr({tr("KITUO CHA KUJIFUNZIA", "LEARNING HUB")}, "LEARNING HUB")}</span>
+          <h1>{tr({tr("Maktaba ya Shule", "School Library")}, "School Library")}</h1>
+          <p>{tr({tr("Maarifa yako, safari yako. Pata notes, mitihani ya zamani, video na nyenzo nyingine za kujifunzia sehemu moja.", "Your knowledge journey starts here. Find notes, past papers, videos and other learning resources in one place.")}, "Your knowledge journey starts here. Find notes, past papers, videos and other learning resources in one place.")}</p>
+          <div className="library-hero-meta"><span>{tr({tr("📚 Rasilimali za masomo", "📚 Learning resources")}, "📚 Learning resources")}</span><span>{tr({tr("✦ Jifunze wakati wowote", "✦ Learn anytime")}, "✦ Learn anytime")}</span></div>
         </div>
         <div className="library-hero-art" aria-hidden="true"><span>📖</span><i>✦</i><b>LEARN</b></div>
       </header>
 
       <div className="library-section-heading">
-        <div><span className="library-eyebrow">CHAGUA UNACHOHITAJI</span><h2>Rasilimali za kujifunzia</h2></div>
-        <span className="library-count">{loading ? 'Inapakia...' : files.length + ' jumla'}</span>
+        <div><span className="library-eyebrow">{tr({tr("CHAGUA UNACHOHITAJI", "FIND WHAT YOU NEED")}, "FIND WHAT YOU NEED")}</span><h2>{tr({tr("Rasilimali za kujifunzia", "Learning resources")}, "Learning resources")}</h2></div>
+        <span className="library-count">{loading ? tr("Inapakia...", "Loading...") : files.length + tr(" jumla", " total")}</span>
       </div>
 
       <div className="library-toolbar">
         <label className="library-search">
           <span aria-hidden="true">⌕</span>
-          <input type="search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Tafuta somo, kidato au jina la faili..." />
+          <input type="search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={tr("Tafuta somo, kidato au jina la faili...", "Search by subject, form or file name...")} />
         </label>
         <div className="filters">
-          <select aria-label="Chagua kidato" value={selectedForm} onChange={e => setSelectedForm(e.target.value)}>
-            <option value="Zote">Kidato: Vyote</option>
+          <select aria-label={tr("Chagua kidato", "Select a form")} value={selectedForm} onChange={e => setSelectedForm(e.target.value)}>
+            <option value="Zote">{tr({tr("Kidato: Vyote", "Form: All")}, "Form: All")}</option>
             {allForms.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
           </select>
-          <select aria-label="Chagua somo" value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}>
-            <option value="Zote">Somo: Yote</option>
+          <select aria-label={tr("Chagua somo", "Select a subject")} value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}>
+            <option value="Zote">{tr({tr("Somo: Yote", "Subject: All")}, "Subject: All")}</option>
             {availableSubjects.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
           </select>
-          <select aria-label="Chagua aina ya nyenzo" value={fileType} onChange={e => setFileType(e.target.value)}>
-            <option value="Zote">Aina: Zote</option>
+          <select aria-label={tr("Chagua aina ya nyenzo", "Select resource type")} value={fileType} onChange={e => setFileType(e.target.value)}>
+            <option value="Zote">{tr({tr("Aina: Zote", "Type: All")}, "Type: All")}</option>
             <option value="Notes">Notes</option>
             <option value="Past Paper">Past Paper</option>
             <option value="VIDEO">Video</option>
             <option value="IMAGE">Picha</option>
           </select>
         </div>
-        <button className="library-reset" type="button" onClick={resetFilters}>Futa vichujio</button>
+        <button className="library-reset" type="button" onClick={resetFilters}>{tr({tr("Futa vichujio", "Clear filters")}, "Clear filters")}</button>
       </div>
 
       <div className="library-results-line">
-        <span>{loading ? 'Tafadhali subiri...' : 'Inaonyesha ' + filteredFiles.length + ' kati ya ' + files.length + ' nyenzo'}</span>
+        <span>{loading ? tr("Tafadhali subiri...", "Please wait...") : tr("Inaonyesha ", "Showing ") + filteredFiles.length + tr(" kati ya ", " of ") + files.length + tr(" nyenzo", " resources")}</span>
       </div>
 
       {loading ? (
         <div className="library-loading-grid"><div /><div /><div /></div>
       ) : filteredFiles.length === 0 ? (
-        <div className="library-empty"><span>📂</span><h3>Hakuna nyenzo zilizopatikana</h3><p>Jaribu kubadilisha maneno ya utafutaji au vichujio ulivyochagua.</p><button type="button" onClick={resetFilters}>Onyesha nyenzo zote</button></div>
+        <div className="library-empty"><span>📂</span><h3>{tr({tr("Hakuna nyenzo zilizopatikana", "No resources found")}, "No resources found")}</h3><p>{tr({tr("Jaribu kubadilisha maneno ya utafutaji au vichujio ulivyochagua.", "Try changing your search terms or selected filters.")}, "Try changing your search terms or selected filters.")}</p><button type="button" onClick={resetFilters}>{tr({tr("Onyesha nyenzo zote", "Show all resources")}, "Show all resources")}</button></div>
       ) : (
         <div className="file-list">
           {filteredFiles.map(file => (
             <article key={file.id} className="file-card">
               <div className="file-card-top">
                 <span className="file-icon">{file.file_type === 'VIDEO' ? '▶' : file.file_type === 'IMAGE' ? '▧' : '▤'}</span>
-                <span className="file-type-label">{file.file_type || 'Nyenzo'}</span>
+                <span className="file-type-label">{file.file_type || tr("Nyenzo", "Resource")}</span>
               </div>
               <div className="file-info">
                 <h3>{file.title}</h3>
-                <div className="file-tags"><span>{file.form || 'Kidato'}</span><span>{file.subject || 'Somo'}</span></div>
+                <div className="file-tags"><span>{file.form || tr("Kidato", "Form")}</span><span>{file.subject || tr("Somo", "Subject")}</span></div>
               </div>
               {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url)
                 ? <MediaPreview url={file.file_url} title={file.title} fileType={file.file_type} />
@@ -160,7 +163,7 @@ function Library() {
           ))}
         </div>
       )}
-      <footer className="library-note"><span>💡</span><p>Chagua kidato na somo ili kupata nyenzo zinazohusiana na mada unayosoma.</p></footer>
+      <footer className="library-note"><span>💡</span><p>{tr("Chagua kidato", "Select a form")} na somo ili kupata nyenzo zinazohusiana na mada unayosoma.</p></footer>
     </section>
   );
 }

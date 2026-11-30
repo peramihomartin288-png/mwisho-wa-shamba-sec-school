@@ -3,26 +3,29 @@ import NectaResults from './NectaResults';
 import SchoolResults from './SchoolResults';
 import PerformanceChart from './PerformanceChart'; // Ongeza hii
 import './Results.css';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 function Results() {
+  const { language } = useLanguage();
+  const tr = (sw, en) => language === 'en' ? en : sw;
   const [category, setCategory] = useState(null);
 
   if (!category) {
     return (
       <div className="results-container">
-        <h1>Matokeo ya Mitihani</h1>
-        <p className="desc">Chagua aina ya matokeo unayotaka kuangalia.</p>
+        <h1>{tr({tr("Matokeo ya Mitihani", "Examination Results")}, "Examination Results")}</h1>
+        <p className="desc">{tr({tr("Chagua aina ya matokeo unayotaka kuangalia.", "Choose the type of results you want to view.")}, "Choose the type of results you want to view.")}</p>
         
         <div className="category-grid">
           <button className="category-card" onClick={() => setCategory('NECTA')}>
             <span className="icon">🏛️</span>
-            <h2>Matokeo ya NECTA</h2>
+            <h2>{tr({tr("Matokeo ya NECTA", "NECTA Results")}, "NECTA Results")}</h2>
             <p>Form 2 (FTNA) na Form 4 (CSEE)</p>
           </button>
           
           <button className="category-card" onClick={() => setCategory('SHULE')}>
             <span className="icon">🏫</span>
-            <h2>Matokeo ya Shule</h2>
+            <h2>{tr({tr("Matokeo ya Shule", "School Results")}, "School Results")}</h2>
             <p>Midterm, Terminal, Annual, Joint n.k.</p>
           </button>
         </div>
