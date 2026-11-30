@@ -36,7 +36,7 @@ const MediaPreview = ({ url, title = 'Media', fileType = '' }) => {
   if (embedUrl) return <div className="library-video-preview"><iframe src={embedUrl} title={title} allowFullScreen /></div>;
   if (isVideoUrl(url)) return <div className="library-video-preview"><video src={url} controls /></div>;
   if (isImageUrl(url)) return <a className="library-image-preview" href={url} target="_blank" rel="noreferrer"><img src={url} alt={title} loading="lazy" /></a>;
-  return <a href={url} target="_blank" rel="noopener noreferrer" className="download-btn" download>{tr({tr("Pakua / Fungua", "Download / Open")}, "Download / Open")}</a>;
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="download-btn" download>{tr("Pakua / Fungua", "Download / Open")}</a>;
 };
 
 function Library() {
@@ -98,16 +98,16 @@ function Library() {
     <section className="library-container">
       <header className="library-hero">
         <div className="library-hero-copy">
-          <span className="library-eyebrow">{tr({tr("KITUO CHA KUJIFUNZIA", "LEARNING HUB")}, "LEARNING HUB")}</span>
-          <h1>{tr({tr("Maktaba ya Shule", "School Library")}, "School Library")}</h1>
-          <p>{tr({tr("Maarifa yako, safari yako. Pata notes, mitihani ya zamani, video na nyenzo nyingine za kujifunzia sehemu moja.", "Your knowledge journey starts here. Find notes, past papers, videos and other learning resources in one place.")}, "Your knowledge journey starts here. Find notes, past papers, videos and other learning resources in one place.")}</p>
-          <div className="library-hero-meta"><span>{tr({tr("📚 Rasilimali za masomo", "📚 Learning resources")}, "📚 Learning resources")}</span><span>{tr({tr("✦ Jifunze wakati wowote", "✦ Learn anytime")}, "✦ Learn anytime")}</span></div>
+          <span className="library-eyebrow">{tr("KITUO CHA KUJIFUNZIA", "LEARNING HUB")}</span>
+          <h1>{tr("Maktaba ya Shule", "School Library")}</h1>
+          <p>{tr("Maarifa yako, safari yako. Pata notes, mitihani ya zamani, video na nyenzo nyingine za kujifunzia sehemu moja.", "Your knowledge journey starts here. Find notes, past papers, videos and other learning resources in one place.")}</p>
+          <div className="library-hero-meta"><span>{tr("📚 Rasilimali za masomo", "📚 Learning resources")}</span><span>{tr("✦ Jifunze wakati wowote", "✦ Learn anytime")}</span></div>
         </div>
         <div className="library-hero-art" aria-hidden="true"><span>📖</span><i>✦</i><b>LEARN</b></div>
       </header>
 
       <div className="library-section-heading">
-        <div><span className="library-eyebrow">{tr({tr("CHAGUA UNACHOHITAJI", "FIND WHAT YOU NEED")}, "FIND WHAT YOU NEED")}</span><h2>{tr({tr("Rasilimali za kujifunzia", "Learning resources")}, "Learning resources")}</h2></div>
+        <div><span className="library-eyebrow">{tr("CHAGUA UNACHOHITAJI", "FIND WHAT YOU NEED")}</span><h2>{tr("Rasilimali za kujifunzia", "Learning resources")}</h2></div>
         <span className="library-count">{loading ? tr("Inapakia...", "Loading...") : files.length + tr(" jumla", " total")}</span>
       </div>
 
@@ -118,22 +118,22 @@ function Library() {
         </label>
         <div className="filters">
           <select aria-label={tr("Chagua kidato", "Select a form")} value={selectedForm} onChange={e => setSelectedForm(e.target.value)}>
-            <option value="Zote">{tr({tr("Kidato: Vyote", "Form: All")}, "Form: All")}</option>
+            <option value="Zote">{tr("Kidato: Vyote", "Form: All")}</option>
             {allForms.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
           </select>
           <select aria-label={tr("Chagua somo", "Select a subject")} value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}>
-            <option value="Zote">{tr({tr("Somo: Yote", "Subject: All")}, "Subject: All")}</option>
+            <option value="Zote">{tr("Somo: Yote", "Subject: All")}</option>
             {availableSubjects.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
           </select>
           <select aria-label={tr("Chagua aina ya nyenzo", "Select resource type")} value={fileType} onChange={e => setFileType(e.target.value)}>
-            <option value="Zote">{tr({tr("Aina: Zote", "Type: All")}, "Type: All")}</option>
+            <option value="Zote">{tr("Aina: Zote", "Type: All")}</option>
             <option value="Notes">Notes</option>
             <option value="Past Paper">Past Paper</option>
             <option value="VIDEO">Video</option>
             <option value="IMAGE">Picha</option>
           </select>
         </div>
-        <button className="library-reset" type="button" onClick={resetFilters}>{tr({tr("Futa vichujio", "Clear filters")}, "Clear filters")}</button>
+        <button className="library-reset" type="button" onClick={resetFilters}>{tr("Futa vichujio", "Clear filters")}</button>
       </div>
 
       <div className="library-results-line">
@@ -143,7 +143,7 @@ function Library() {
       {loading ? (
         <div className="library-loading-grid"><div /><div /><div /></div>
       ) : filteredFiles.length === 0 ? (
-        <div className="library-empty"><span>📂</span><h3>{tr({tr("Hakuna nyenzo zilizopatikana", "No resources found")}, "No resources found")}</h3><p>{tr({tr("Jaribu kubadilisha maneno ya utafutaji au vichujio ulivyochagua.", "Try changing your search terms or selected filters.")}, "Try changing your search terms or selected filters.")}</p><button type="button" onClick={resetFilters}>{tr({tr("Onyesha nyenzo zote", "Show all resources")}, "Show all resources")}</button></div>
+        <div className="library-empty"><span>📂</span><h3>{tr("Hakuna nyenzo zilizopatikana", "No resources found")}</h3><p>{tr("Jaribu kubadilisha maneno ya utafutaji au vichujio ulivyochagua.", "Try changing your search terms or selected filters.")}</p><button type="button" onClick={resetFilters}>{tr("Onyesha nyenzo zote", "Show all resources")}</button></div>
       ) : (
         <div className="file-list">
           {filteredFiles.map(file => (

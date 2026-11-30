@@ -22,7 +22,7 @@ function Teachers() {
   if (loading) {
     return (
       <div className="teachers-container">
-        <h1>{tr({tr("Walimu Wetu", "Our Teachers")}, "Our Teachers")}</h1>
+        <h1>{tr("Walimu Wetu", "Our Teachers")}</h1>
         <div className="skeleton skeleton-list"></div>
         <div className="skeleton skeleton-list"></div>
         <div className="skeleton skeleton-list"></div>
@@ -32,10 +32,10 @@ function Teachers() {
 
   return (
     <div className="teachers-container">
-      <h1>{tr({tr("Walimu Wetu", "Our Teachers")}, "Our Teachers")}</h1>
-      <h2>{tr({tr("Tafuta mwalimu kwa jina", "Find a teacher by name")}, "Find a teacher by name")}</h2>
+      <h1>{tr("Walimu Wetu", "Our Teachers")}</h1>
+      <h2>{tr("Tafuta mwalimu kwa jina", "Find a teacher by name")}</h2>
       {teachers.length === 0 ? (
-        <p className="empty-msg">{tr({tr("Hakuna walimu waliowekwa kwa sasa.", "No teachers have been added yet.")}, "No teachers have been added yet.")}</p>
+        <p className="empty-msg">{tr("Hakuna walimu waliowekwa kwa sasa.", "No teachers have been added yet.")}</p>
       ) : (
         <div className="teachers-list">
           {teachers.map((teacher) => (
@@ -44,7 +44,7 @@ function Teachers() {
                 {teacher.image_url ? (
                   <img src={teacher.image_url} alt={teacher.full_name} onError={(e) => e.currentTarget.style.display = "none"} />
                 ) : (
-                  <div className="placeholder-img">{tr({tr("Picha", "Photo")}, "Photo")}</div>
+                  <div className="placeholder-img">{tr("Picha", "Photo")}</div>
                 )}
               </div>
               <div className="teacher-info">

@@ -13,19 +13,19 @@ function Results() {
   if (!category) {
     return (
       <div className="results-container">
-        <h1>{tr({tr("Matokeo ya Mitihani", "Examination Results")}, "Examination Results")}</h1>
-        <p className="desc">{tr({tr("Chagua aina ya matokeo unayotaka kuangalia.", "Choose the type of results you want to view.")}, "Choose the type of results you want to view.")}</p>
+        <h1>{tr("Matokeo ya Mitihani", "Examination Results")}</h1>
+        <p className="desc">{tr("Chagua aina ya matokeo unayotaka kuangalia.", "Choose the type of results you want to view.")}</p>
         
         <div className="category-grid">
           <button className="category-card" onClick={() => setCategory('NECTA')}>
             <span className="icon">🏛️</span>
-            <h2>{tr({tr("Matokeo ya NECTA", "NECTA Results")}, "NECTA Results")}</h2>
+            <h2>{tr("Matokeo ya NECTA", "NECTA Results")}</h2>
             <p>Form 2 (FTNA) na Form 4 (CSEE)</p>
           </button>
           
           <button className="category-card" onClick={() => setCategory('SHULE')}>
             <span className="icon">🏫</span>
-            <h2>{tr({tr("Matokeo ya Shule", "School Results")}, "School Results")}</h2>
+            <h2>{tr("Matokeo ya Shule", "School Results")}</h2>
             <p>Midterm, Terminal, Annual, Joint n.k.</p>
           </button>
         </div>
