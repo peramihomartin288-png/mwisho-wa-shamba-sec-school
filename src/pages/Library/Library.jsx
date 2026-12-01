@@ -27,7 +27,7 @@ const isImageUrl = (url = '') => {
   return /\.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?)($|\?)/i.test(lowerUrl);
 };
 
-const MediaPreview = ({ url, title = 'Media', fileType = '' }) => {
+const MediaPreview = ({ url, title = 'Media', fileType = '', tr = (sw, en) => sw }) => {
   if (!url) return null;
   if (fileType.toLowerCase() === 'pdf' || url.toLowerCase().includes('.pdf') || url.toLowerCase().includes('/pdf')) {
     return <div className="library-pdf-preview"><iframe src={url} title={title} /></div>;
@@ -154,10 +154,10 @@ function Library() {
               </div>
               <div className="file-info">
                 <h3>{language === 'en' ? file.title_en || file.title : file.title}</h3>
-                <div className="file-tags"><span>{file.form || tr("Kidato", "Form")}</span><span>{file.subject || tr("Somo", "Subject")}</span></div>
+                <div className="file-tags"><span>{file.form || tr("Kidato", "Form")}</span><span>{language === 'en' ? (file.subject_en || file.subject || tr("Somo", "Subject")) : (file.subject || tr("Somo", "Subject"))}</span></div>
               </div>
               {file.file_type === 'VIDEO' || file.file_type === 'IMAGE' || isVideoUrl(file.file_url) || isImageUrl(file.file_url)
-                ? <MediaPreview url={file.file_url} title={language === 'en' ? file.title_en || file.title : file.title} fileType={file.file_type} />
+                ? <MediaPreview url={file.file_url} title={language === 'en' ? file.title_en || file.title : file.title} fileType={file.file_type} tr={tr} />
                 : <a href={file.file_url} target="_blank" rel="noopener noreferrer" className="download-btn" download><span>↓</span> Pakua nyenzo</a>}
             </article>
           ))}
