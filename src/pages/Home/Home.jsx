@@ -30,7 +30,7 @@ const isImageUrl = (url = '') => {
       || ['format','fm','fit','w','width','h','height'].some(key => parsed.searchParams.has(key));
   } catch { return false; }
 };
-const MediaPreview = ({ url, title = 'Media' }) => {
+const MediaPreview = ({ url, title = 'Media', tr = (sw, en) => sw }) => {
   if (!url) return null;
   const embedUrl = getVideoEmbedUrl(url);
   if (embedUrl) return <div className="media-frame" style={{ width: "100%", aspectRatio: "16 / 9", marginTop: "12px" }}><iframe style={{ width: "100%", height: "100%", border: 0, borderRadius: "12px" }} src={embedUrl} title={title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>;
