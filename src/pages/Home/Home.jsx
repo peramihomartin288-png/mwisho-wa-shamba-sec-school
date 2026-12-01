@@ -154,7 +154,7 @@ function Home() {
                 <div className="info-card-top"><span className="info-tag event-tag">{tr("TUKIO LA SHULE", "SCHOOL EVENT")}</span><span className="info-arrow">↗</span></div>
                 <h3>{language === 'en' ? (evt.title_en || evt.title) : evt.title}</h3>
                 <p>{language === 'en' ? (evt.description_en || evt.description) : evt.description}</p>
-                {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} />}
+                {evt.image_url && <MediaPreview url={evt.image_url} title={evt.title} tr={tr} />}
                 <small className="home-date">{tr("Tarehe: ", "Date: ")}{evt.event_date}</small>
               </article>
             ))}
