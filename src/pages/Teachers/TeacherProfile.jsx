@@ -107,7 +107,7 @@ function TeacherProfile() {
 
         <div className="profile-body">
           <h3>{tr("Wasifu", "Biography")}</h3>
-          <p>{teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet.")}</p>
+          <p>{language === 'en' ? (teacher.bio_en || teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet.")) : (teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet."))}</p>
         </div>
       </div>
     </div>
