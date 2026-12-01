@@ -33,13 +33,9 @@ function About() {
       <div className="about-header">
         <h1>{tr("Kuhusu Tovuti Yetu", "About Our School")}</h1>
       </div>
-
-      {/* Maelezo ya Tovuti */}
       <div className="about-section">
         <p>{language === 'en' ? (settings?.about_short_en || settings?.about_short) : settings?.about_short}</p>
       </div>
-
-      {/* Ujumbe wa Mkuu wa Shule */}
       <div className="about-section headmaster-section">
         <div className="headmaster-image">
           {settings?.headmaster_image ? (
@@ -52,7 +48,7 @@ function About() {
           <h2>{tr("Ujumbe wa Mkuu wa Shule", "Headteacher's Message")}</h2>
           <p><strong>{settings?.headmaster_name}</strong></p>
           <p className="message-text">
-            {settings?.headmaster_message || tr("Ujumbe wa Mkuu wa shule utawekwa hapa hivi karibuni.", "The headteacher's message will be published here soon.")}
+            {(language === 'en' ? (settings?.headmaster_message_en || settings?.headmaster_message) : settings?.headmaster_message) || tr("Ujumbe wa Mkuu wa shule utawekwa hapa hivi karibuni.", "The headteacher's message will be published here soon.")}
           </p>
         </div>
       </div>
