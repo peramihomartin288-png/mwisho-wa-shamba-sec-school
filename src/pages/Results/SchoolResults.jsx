@@ -98,9 +98,7 @@ function SchoolResults() {
         : q.eq('october_published', true).eq('december_published', true);
       else q = q.eq(selected.flag, true);
     }
-    if (searchType === 'number') q = q.eq('student_number', searchQuery.trim());
-    else if (searchQuery.trim()) q = q.or(`student_name.ilike.%${searchQuery.trim()}%,student_number.ilike.%${searchQuery.trim()}%`);
-    const { data, error } = await q.limit(100);
+    const { data, error } = await q.limit(1);
     setSearching(false);
     if (error || !data?.length) {
       setErrorMsg(tr("Hakuna matokeo yaliyopatikana kwa chaguo uliloweka.", "No results matched your selection."));

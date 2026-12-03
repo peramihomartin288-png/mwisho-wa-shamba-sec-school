@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'functions/**'
+      - 'src/pages/Results/**'
       - 'scripts/prerender-seo.mjs'
       - 'package.json'
       - '.github/workflows/validate-seo-functions.yml'
