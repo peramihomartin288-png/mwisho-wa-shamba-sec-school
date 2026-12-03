@@ -23,7 +23,9 @@ function ViewResults() {
   useEffect(() => {
     setPageOffset(0);
     setResults([]);
+    setCentreData(null);
     setHasMore(false);
+    setLoadingMore(false);
   }, [examInfo, searchType, searchQuery, examNumber]);
 
   useEffect(() => {
