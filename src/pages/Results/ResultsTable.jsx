@@ -1,11 +1,11 @@
 import { useLanguage } from '../../i18n/LanguageContext';
-function ResultsTable({ results, loading, category, searchType, centreData, resultMode }) {
+function ResultsTable({ results, loading, category, searchType, centreData, resultMode, summaryReady = true }) {
   const { language } = useLanguage();
   const tr = (sw, en) => language === 'en' ? en : sw;
   if (loading) return <p className="loading-text">{tr("Inatafuta matokeo...", "Searching results...")}</p>;
   if (!results.length) return <p className="empty-msg">{tr("Hakuna matokeo yaliyopatikana.", "No results were found.")}</p>;
   
-  const showSummary = searchType === 'list';
+  const showSummary = searchType === 'list' && summaryReady;
   const full = resultMode === 'fullterminal' || resultMode === 'fullannual';
   const summary = { F: { I: 0, II: 0, III: 0, IV: 0, '0': 0, ABS: 0 }, M: { I: 0, II: 0, III: 0, IV: 0, '0': 0, ABS: 0 } };
   
