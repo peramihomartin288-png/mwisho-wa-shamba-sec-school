@@ -14,13 +14,24 @@ function ViewResults() {
   const [results, setResults] = useState([]);
   const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [pageOffset, setPageOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const PAGE_SIZE = 50;
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
+
+  useEffect(() => {
+    setPageOffset(0);
+    setResults([]);
+    setHasMore(false);
+  }, [examInfo, searchType, searchQuery, examNumber]);
 
   useEffect(() => {
     if (!examInfo) { navigate('/matokeo'); return; }
     let alive = true;
     const fetchResults = async () => {
-      setLoading(true);
+      if (pageOffset === 0) setLoading(true);
+      else setLoadingMore(true);
       let query;
       const allYears = examInfo.startsWith('zote-');
       const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
@@ -28,14 +39,18 @@ function ViewResults() {
       let customLabel = '';
       if (necta) {
         const type = allYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
-        query = supabase.from('results_necta').select('*').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
+        query = supabase.from('results_necta').select('id,student_name,exam_number,sex,points,total_points,division,subjects').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
         if (!allYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
-          const { data: centre } = await supabase.from('exam_centres').select('*').eq('school_number', 'S3375').eq('exam_type', type).eq('year', year).single();
+          const { data: centre } = await supabase.from('exam_centres').select('school_name,year,region,centre_gpa,grade').eq('school_number', 'S3375').eq('exam_type', type).eq('year', year).single();
           if (centre && alive) setCentreData(centre);
         }
         if (examNumber && searchType === 'number') query = query.eq('exam_number', examNumber);
+        if (searchQuery && searchType === 'number') {
+          const term = String(searchQuery).trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          query = query.or(`exam_number.eq."${term}",student_name.ilike."%${term}%"`);
+        }
       } else {
         const [yearType, formPart] = examInfo.split('-');
         const year = yearType.substring(0, 4);
@@ -43,12 +58,12 @@ function ViewResults() {
         const form = formPart.replace('form', 'Form ');
         if (mode.toLowerCase().startsWith('x')) {
           customLabel = decodeURIComponent(mode.substring(1));
-          query = supabase.from('results_school').select('*').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
+          query = supabase.from('results_school').select('id,student_name,student_number,sex,points,total_points,division,subjects').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
           query = query.order('student_number', { ascending: true });
         } else {
           const normalizedMode = mode.toLowerCase();
           const terminal = ['march', 'june', 'fullterminal'].includes(normalizedMode);
-          query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('*').eq('form', form).eq('year', year);
+          query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('id,student_name,student_number,sex,points,total_points,division,subjects').eq('form', form).eq('year', year);
           if (normalizedMode === 'march') query = query.eq('march_published', true);
           else if (normalizedMode === 'june') query = query.eq('june_published', true);
           else if (normalizedMode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
@@ -58,15 +73,27 @@ function ViewResults() {
           else { if (alive) { setResults([]); setLoading(false); } return; }
           query = query.order('student_number', { ascending: true });
         }
-        if (searchQuery && searchType === 'number') query = query.eq('student_number', searchQuery);
-        else if (searchQuery) query = query.or(`student_name.ilike.%${searchQuery}%,student_number.ilike.%${searchQuery}%`);
+        if (searchQuery && searchType === 'number') {
+          const term = String(searchQuery).trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          query = query.or(`student_number.eq."${term}",student_name.ilike."%${term}%"`);
+        }
       }
-      const { data } = await query;
-      if (alive) { setResults(data || []); setLoading(false); }
+      const { data, error } = await query.range(pageOffset, pageOffset + PAGE_SIZE - 1);
+      if (alive) {
+        if (error) {
+          if (pageOffset === 0) setResults([]);
+          setHasMore(false);
+        } else {
+          setResults(current => pageOffset === 0 ? (data || []) : [...current, ...(data || [])]);
+          setHasMore((data || []).length === PAGE_SIZE);
+        }
+        setLoading(false);
+        setLoadingMore(false);
+      }
     };
     fetchResults();
     return () => { alive = false; };
-  }, [examInfo, searchType, searchQuery, examNumber, navigate]);
+  }, [examInfo, searchType, searchQuery, examNumber, navigate, pageOffset]);
 
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
   const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
@@ -83,6 +110,8 @@ function ViewResults() {
       <p>{tr("Mwaka:", "Year:")} {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
     <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} />
+    {searchType === 'list' && results.length > 0 && <p className="results-page-note">{tr("Muhtasari unahesabiwa kwa rekodi zilizopakiwa. Tumia kitufe hapa chini kuona wanafunzi wengine.", "The summary reflects records loaded so far. Use the button below to view more students.")}</p>}
+    {hasMore && <button type="button" className="search-btn" onClick={() => setPageOffset(current => current + PAGE_SIZE)} disabled={loadingMore} style={{ margin: '18px auto', display: 'block' }}>{loadingMore ? tr("Inapakia...", "Loading...") : tr("Pakia wanafunzi wengine", "Load more students")}</button>}
   </div>;
 }
 export default ViewResults;
