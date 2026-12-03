@@ -80,14 +80,15 @@ function ViewResults() {
           query = query.or(`student_number.eq."${term}",student_name.ilike."%${term}%"`);
         }
       }
-      const { data, error } = await query.range(pageOffset, pageOffset + PAGE_SIZE - 1);
+      const { data, error } = await query.range(pageOffset, pageOffset + PAGE_SIZE);
       if (alive) {
         if (error) {
           if (pageOffset === 0) setResults([]);
           setHasMore(false);
         } else {
-          setResults(current => pageOffset === 0 ? (data || []) : [...current, ...(data || [])]);
-          setHasMore((data || []).length === PAGE_SIZE);
+          const pageRows = (data || []).slice(0, PAGE_SIZE);
+          setResults(current => pageOffset === 0 ? pageRows : [...current, ...pageRows]);
+          setHasMore((data || []).length > PAGE_SIZE);
         }
         setLoading(false);
         setLoadingMore(false);
@@ -111,8 +112,8 @@ function ViewResults() {
       <h2>{isNecta ? tr("Matokeo ya NECTA", "NECTA Results") : `Matokeo ya Shule — ${isCustom ? customLabel : (labels[mode] || '')}`}</h2>
       <p>{tr("Mwaka:", "Year:")} {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
-    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} />
-    {searchType === 'list' && results.length > 0 && <p className="results-page-note">{tr("Muhtasari unahesabiwa kwa rekodi zilizopakiwa. Tumia kitufe hapa chini kuona wanafunzi wengine.", "The summary reflects records loaded so far. Use the button below to view more students.")}</p>}
+    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} summaryReady={!loading && !loadingMore && !hasMore} />
+    {searchType === 'list' && results.length > 0 && (hasMore || loadingMore) && <p className="results-page-note">{tr("Takwimu za muhtasari zitaonekana baada ya orodha yote kupakiwa.", "Summary statistics will appear after the full list has loaded.")}</p>}
     {hasMore && <button type="button" className="search-btn" onClick={() => setPageOffset(current => current + PAGE_SIZE)} disabled={loadingMore} style={{ margin: '18px auto', display: 'block' }}>{loadingMore ? tr("Inapakia...", "Loading...") : tr("Pakia wanafunzi wengine", "Load more students")}</button>}
   </div>;
 }
