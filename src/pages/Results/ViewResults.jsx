@@ -14,26 +14,19 @@ function ViewResults() {
   const [results, setResults] = useState([]);
   const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [pageOffset, setPageOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const PAGE_SIZE = 50;
+  const BATCH_SIZE = 1000;
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
 
   useEffect(() => {
-    setPageOffset(0);
     setResults([]);
     setCentreData(null);
-    setHasMore(false);
-    setLoadingMore(false);
   }, [examInfo, searchType, searchQuery, examNumber]);
 
   useEffect(() => {
     if (!examInfo) { navigate('/matokeo'); return; }
     let alive = true;
     const fetchResults = async () => {
-      if (pageOffset === 0) setLoading(true);
-      else setLoadingMore(true);
+      setLoading(true);
       let query;
       const allYears = examInfo.startsWith('zote-');
       const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
@@ -80,23 +73,26 @@ function ViewResults() {
           query = query.or(`student_number.eq."${term}",student_name.ilike."%${term}%"`);
         }
       }
-      const { data, error } = await query.range(pageOffset, pageOffset + PAGE_SIZE);
-      if (alive) {
+
+      const allRows = [];
+      for (let offset = 0; alive; offset += BATCH_SIZE) {
+        const { data, error } = await query.range(offset, offset + BATCH_SIZE - 1);
         if (error) {
-          if (pageOffset === 0) setResults([]);
-          setHasMore(false);
-        } else {
-          const pageRows = (data || []).slice(0, PAGE_SIZE);
-          setResults(current => pageOffset === 0 ? pageRows : [...current, ...pageRows]);
-          setHasMore((data || []).length > PAGE_SIZE);
+          if (alive) setResults([]);
+          break;
         }
+        const batch = data || [];
+        allRows.push(...batch);
+        if (batch.length < BATCH_SIZE) break;
+      }
+      if (alive) {
+        setResults(allRows);
         setLoading(false);
-        setLoadingMore(false);
       }
     };
     fetchResults();
     return () => { alive = false; };
-  }, [examInfo, searchType, searchQuery, examNumber, navigate, pageOffset]);
+  }, [examInfo, searchType, searchQuery, examNumber, navigate]);
 
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
   const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
