@@ -71,7 +71,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     });
   });
   const subjectPerformance = Object.entries(subjectStats)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
     .map(([name, stats]) => {
       const gpa = stats.points.length
         ? stats.points.reduce((sum, point) => sum + point, 0) / stats.points.length
@@ -80,7 +80,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         : gpa <= 1.5 ? 'A (Excellent)'
         : gpa <= 2.5 ? 'B (Very Good)'
         : gpa <= 3.5 ? 'C (Good)'
-        : gpa <= 4.5 ? 'D (Satisfactory)' : 'F (Fail)';
+        : gpa <= 4.5 ? 'D (Satisfactory)' : 'Grade F (Fail)';
       return { name, ...stats, gpa: gpa === null ? '—' : gpa.toFixed(4), competency };
     });
   const total = key => summary.F[key] + summary.M[key];
@@ -94,7 +94,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     ? Number(centreGpa) <= 2.0 ? 'A (Excellent)'
     : Number(centreGpa) <= 3.0 ? 'B (Very Good)'
     : Number(centreGpa) <= 3.5 ? 'C (Good)'
-    : Number(centreGpa) <= 4.0 ? 'D (Satisfactory)' : 'F (Fail)'
+    : Number(centreGpa) <= 4.0 ? 'D (Satisfactory)' : 'GRADE F (FAIL)'
     : '—');
 
   const subjectMeta = {
@@ -119,13 +119,9 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     
     return keys.map(key => {
       const value = subjects[key];
-      const abbr = subjectNames[key] || key;
-      if (typeof value === 'string' && value.includes('|')) {
-        const grade = value.split('|')[0].trim();
-        return `${abbr}-${grade}`;
-      }
-      return `${abbr}-${value}`;
-    }).join('. ');
+      const grade = typeof value === 'string' && value.includes('|') ? value.split('|')[0].trim() : String(value ?? '').trim();
+      return `${key} - '${grade}'`;
+    }).join(' ');
   };
 
   const candidateName = r => category === 'SHULE' ? r.student_name : (r.student_name || '');
