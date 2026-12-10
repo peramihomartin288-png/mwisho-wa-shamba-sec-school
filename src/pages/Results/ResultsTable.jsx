@@ -54,6 +54,15 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     return typeof value === 'object' && !Array.isArray(value) ? value : {};
   };
   const gradePoints = { A: 1, B: 2, C: 3, D: 4, F: 5 };
+  const subjectMeta = {
+    CIV: { code: '011', name: 'CIVICS' }, HIST: { code: '012', name: 'HISTORY' }, GEO: { code: '013', name: 'GEOGRAPHY' },
+    'E/D/KIISLAMU': { code: '015', name: 'ELIMU YA DINI YA KIISLAMU' }, KISW: { code: '021', name: 'KISWAHILI' },
+    ENGL: { code: '022', name: 'ENGLISH LANGUAGE' }, 'LIT ENG': { code: '024', name: 'LITERATURE IN ENGLISH' },
+    PHY: { code: '031', name: 'PHYSICS' }, CHEM: { code: '032', name: 'CHEMISTRY' }, BIO: { code: '033', name: 'BIOLOGY' },
+    'B/MATH': { code: '041', name: 'BASIC MATHEMATICS' }
+  };
+  const order = ['CIV','HIST','GEO','E/D/KIISLAMU','KISW','ENGL','LIT ENG','PHY','CHEM','BIO','B/MATH'];
+
   const subjectStats = {};
   results.forEach(student => {
     Object.entries(parseSubjects(student.subjects)).forEach(([name, raw]) => {
@@ -97,14 +106,6 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     : Number(centreGpa) <= 4.0 ? 'GRADE D (SATISFACTORY)' : 'GRADE F (FAIL)'
     : '—');
 
-  const subjectMeta = {
-    CIV: { code: '011', name: 'CIVICS' }, HIST: { code: '012', name: 'HISTORY' }, GEO: { code: '013', name: 'GEOGRAPHY' },
-    'E/D/KIISLAMU': { code: '015', name: 'ELIMU YA DINI YA KIISLAMU' }, KISW: { code: '021', name: 'KISWAHILI' },
-    ENGL: { code: '022', name: 'ENGLISH LANGUAGE' }, 'LIT ENG': { code: '024', name: 'LITERATURE IN ENGLISH' },
-    PHY: { code: '031', name: 'PHYSICS' }, CHEM: { code: '032', name: 'CHEMISTRY' }, BIO: { code: '033', name: 'BIOLOGY' },
-    'B/MATH': { code: '041', name: 'BASIC MATHEMATICS' }
-  };
-  const order = ['CIV','HIST','GEO','E/D/KIISLAMU','KISW','ENGL','LIT ENG','PHY','CHEM','BIO','B/MATH'];
   
   const subjectNames = Object.fromEntries(Object.entries(subjectMeta).map(([key, value]) => [key, value.name]));
 
