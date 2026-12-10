@@ -41,7 +41,7 @@ function ViewResults() {
       let customLabel = '';
       if (necta) {
         const type = allYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
-        query = supabase.from('results_necta').select('id,student_name,exam_number,sex,points,total_points,division,subjects').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
+        query = supabase.from('results_necta').select('id,exam_number,sex,points,division,subjects').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
         if (!allYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
@@ -60,12 +60,12 @@ function ViewResults() {
         const form = formPart.replace('form', 'Form ');
         if (mode.toLowerCase().startsWith('x')) {
           customLabel = decodeURIComponent(mode.substring(1));
-          query = supabase.from('results_school').select('id,student_name,student_number,sex,points,total_points,division,subjects').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
+          query = supabase.from('results_school').select('id,student_name,student_number,sex,points,division,subjects').ilike('exam_type', customLabel).eq('form', form).eq('year', year);
           query = query.order('student_number', { ascending: true });
         } else {
           const normalizedMode = mode.toLowerCase();
           const terminal = ['march', 'june', 'fullterminal'].includes(normalizedMode);
-          query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('id,student_name,student_number,sex,points,total_points,division,subjects').eq('form', form).eq('year', year);
+          query = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results').select('id,student_name,student_number,sex,points,division,subjects').eq('form', form).eq('year', year);
           if (normalizedMode === 'march') query = query.eq('march_published', true);
           else if (normalizedMode === 'june') query = query.eq('june_published', true);
           else if (normalizedMode === 'fullterminal') query = query.eq('march_published', true).eq('june_published', true);
