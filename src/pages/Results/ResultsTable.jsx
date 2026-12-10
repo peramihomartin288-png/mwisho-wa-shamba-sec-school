@@ -25,7 +25,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     if (subjects && typeof subjects === 'object') {
       const pointsArr = [];
       Object.values(subjects).forEach(val => {
-        if (typeof val === 'string' && val.includes('|')) {
+        if (typeof val === 'string') {
           const grade = val.split('|')[0].trim().toUpperCase();
           const pointMap = { 'A': 1, 'B': 2, 'C': 3, 'D': 4, 'F': 5 };
           if (pointMap[grade]) pointsArr.push(pointMap[grade]);
@@ -60,9 +60,10 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
       const rawValue = String(raw ?? '').trim();
       if (!rawValue || rawValue === '—' || rawValue.toUpperCase() === 'ABS') return;
       const grade = rawValue.split('|')[0].trim().toUpperCase();
-      if (!subjectStats[name]) subjectStats[name] = { sat: 0, clean: 0, pass: 0, points: [] };
-      subjectStats[name].sat += 1;
+      if (!subjectStats[name]) subjectStats[name] = { reg: 0, sat: 0, clean: 0, pass: 0, points: [] };
+      subjectStats[name].reg += 1;
       if (gradePoints[grade]) {
+        subjectStats[name].sat += 1;
         subjectStats[name].clean += 1;
         if (grade !== 'F') subjectStats[name].pass += 1;
         subjectStats[name].points.push(gradePoints[grade]);
@@ -96,25 +97,16 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     : Number(centreGpa) <= 4.0 ? 'D (Satisfactory)' : 'F (Fail)'
     : '—');
 
-  const order = [
-    "HISTORY OF TANZANIA", "HISTORY (YA KAWAIDA)", "BUSINESS STUDIES", "GEOGRAPHY", 
-    "KISWAHILI", "ENGLISH", "EDK", "PHYSICS", "CHEMISTRY", "BIOLOGY", "BASIC MATHEMATICS", "CIVICS"
-  ];
-  
-  const subjectNames = {
-    "HISTORY OF TANZANIA": "H/TZ",
-    "HISTORY (YA KAWAIDA)": "HIST",
-    "BUSINESS STUDIES": "B/STUD",
-    "GEOGRAPHY": "GEO",
-    "KISWAHILI": "KISW",
-    "ENGLISH": "ENGL",
-    "EDK": "EDK",
-    "PHYSICS": "PHY",
-    "CHEMISTRY": "CHEM",
-    "BIOLOGY": "BIO",
-    "BASIC MATHEMATICS": "B/MATH",
-    "CIVICS": "CIV"
+  const subjectMeta = {
+    CIV: { code: '011', name: 'CIVICS' }, HIST: { code: '012', name: 'HISTORY' }, GEO: { code: '013', name: 'GEOGRAPHY' },
+    'E/D/KIISLAMU': { code: '015', name: 'ELIMU YA DINI YA KIISLAMU' }, KISW: { code: '021', name: 'KISWAHILI' },
+    ENGL: { code: '022', name: 'ENGLISH LANGUAGE' }, 'LIT ENG': { code: '024', name: 'LITERATURE IN ENGLISH' },
+    PHY: { code: '031', name: 'PHYSICS' }, CHEM: { code: '032', name: 'CHEMISTRY' }, BIO: { code: '033', name: 'BIOLOGY' },
+    'B/MATH': { code: '041', name: 'BASIC MATHEMATICS' }
   };
+  const order = ['CIV','HIST','GEO','E/D/KIISLAMU','KISW','ENGL','LIT ENG','PHY','CHEM','BIO','B/MATH'];
+  
+  const subjectNames = Object.fromEntries(Object.entries(subjectMeta).map(([key, value]) => [key, value.name]));
 
   const subjectText = subjects => {
     if (!subjects) return 'Hakuna';
@@ -142,9 +134,9 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
 
   return <div className="results-table-wrapper necta-results-view">
     <header className="necta-view-heading">
-      <h1>{category === 'NECTA' ? tr("EXAMINATION RESULTS", "MATOKEO YA MITIHANI") : tr("SCHOOL EXAMINATION RESULTS", "MATOKEO YA MITIHANI YA SHULE")}</h1>
-      <h2>{centreData?.school_name || 'MWISHO WA SHAMBA SECONDARY SCHOOL'}</h2>
-      {centreData?.year && <p>{centreData.year} EXAMINATION</p>}
+      <h1>{category === 'NECTA' ? 'NATIONAL EXAMINATIONS COUNCIL OF TANZANIA' : tr("SCHOOL EXAMINATION RESULTS", "MATOKEO YA MITIHANI YA SHULE")}</h1>
+      <h2>{`${String(centreData?.exam_type || 'CSEE').toUpperCase()} ${centreData?.year || ''} EXAMINATION RESULTS`}</h2>
+      <p>{`${centreData?.school_number || 'S3375'} MWISHO WA SHAMBA SECONDARY SCHOOL`}</p>
     </header>
 
     {showSummary && <section className="necta-division-summary">
@@ -163,7 +155,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     <section className="necta-candidates-section">
       <h3>{tr("ORODHA YA MATOKEO (WANAFUNZI)", "CANDIDATE RESULTS")}</h3>
       <div className="table-scroll"><table className="results-table main-table">
-        <thead><tr><th>CNO</th><th>{tr("SEX", "JINSIA")}</th><th>AGCT</th><th>DIV</th><th>{tr("DETAILED SUBJECTS", "MASOMO KWA UNDANI")}</th></tr></thead>
+        <thead><tr><th>CNO</th><th>{tr("SEX", "JINSIA")}</th><th>AGGT</th><th>DIV</th><th>{tr("DETAILED SUBJECTS", "MASOMO KWA UNDANI")}</th></tr></thead>
         <tbody>{results.map(r => <tr key={r.id || r.student_number || r.exam_number}>
           <td className="candidate-number-name"><strong>{candidateNumber(r)}</strong>{candidateName(r) && <span>{candidateName(r)}</span>}</td>
           <td>{r.sex || '—'}</td>
@@ -193,7 +185,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
       <div className="table-scroll"><table className="results-table summary-table subjects-performance-table">
         <thead><tr><th>CODE</th><th>{tr("SUBJECT NAME", "JINA LA SOMO")}</th><th>REG</th><th>SAT</th><th>NO-CA</th><th>W/HD</th><th>CLEAN</th><th>PASS</th><th>GPA</th><th>{tr("COMPETENCY LEVEL", "KIWANGO CHA UMAHIRI")}</th></tr></thead>
         <tbody>{subjectPerformance.map(subject => <tr key={subject.name}>
-          <td>—</td><td>{subjectNames[subject.name] || subject.name}</td><td>{registered}</td><td>{subject.sat}</td><td>—</td><td>—</td><td>{subject.clean}</td><td>{subject.pass}</td><td>{subject.gpa}</td><td>{subject.competency}</td>
+          <td>{subjectMeta[subject.name]?.code || '—'}</td><td>{subjectMeta[subject.name]?.name || subject.name}</td><td>{subject.reg}</td><td>{subject.sat}</td><td>—</td><td>—</td><td>{subject.clean}</td><td>{subject.pass}</td><td>{subject.gpa}</td><td>{subject.competency}</td>
         </tr>)}</tbody>
       </table></div>
     </section>}
