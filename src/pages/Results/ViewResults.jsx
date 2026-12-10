@@ -41,17 +41,16 @@ function ViewResults() {
       let customLabel = '';
       if (necta) {
         const type = allYears ? examInfo.split('-')[1].toUpperCase() : examInfo.substring(4).toUpperCase();
-        query = supabase.from('results_necta').select('id,exam_number,sex,points,division,subjects').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
+        query = supabase.from('results_necta').select('id,exam_number,sex,points,division,subjects,school_number').ilike('exam_type', type).order('year', { ascending: false }).order('exam_number', { ascending: true });
         if (!allYears) {
           const year = examInfo.substring(0, 4);
           query = query.eq('year', year);
-          const { data: centre } = await supabase.from('exam_centres').select('school_name,year,region,centre_gpa,grade').eq('school_number', 'S3375').eq('exam_type', type).eq('year', year).single();
+          const { data: centre } = await supabase.from('exam_centres').select('school_number,year,region,total_passed,centre_gpa,div_1,div_2,div_3,div_4,div_0,exam_type').eq('school_number', 'S3375').eq('exam_type', type).eq('year', year).maybeSingle();
           if (centre && alive) setCentreData(centre);
         }
         if (examNumber && searchType === 'number') query = query.eq('exam_number', examNumber);
-        if (searchQuery && searchType === 'number') {
-          const term = String(searchQuery).trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-          query = query.or(`exam_number.eq."${term}",student_name.ilike."%${term}%"`);
+        if (searchQuery && searchType === 'number' && !examNumber) {
+          query = query.eq('exam_number', String(searchQuery).trim());
         }
       } else {
         const [yearType, formPart] = examInfo.split('-');
