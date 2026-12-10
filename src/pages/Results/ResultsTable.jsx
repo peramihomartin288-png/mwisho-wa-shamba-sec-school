@@ -77,10 +77,10 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
         ? stats.points.reduce((sum, point) => sum + point, 0) / stats.points.length
         : null;
       const competency = gpa === null ? 'N/A'
-        : gpa <= 1.5 ? 'A (Excellent)'
-        : gpa <= 2.5 ? 'B (Very Good)'
-        : gpa <= 3.5 ? 'C (Good)'
-        : gpa <= 4.5 ? 'D (Satisfactory)' : 'Grade F (Fail)';
+        : gpa <= 1.5 ? 'Grade A (Excellent)'
+        : gpa <= 2.5 ? 'Grade B (Very Good)'
+        : gpa <= 3.5 ? 'Grade C (Good)'
+        : gpa <= 4.5 ? 'Grade D (Satisfactory)' : 'Grade F (Fail)';
       return { name, ...stats, gpa: gpa === null ? '—' : gpa.toFixed(4), competency };
     });
   const total = key => summary.F[key] + summary.M[key];
@@ -91,10 +91,10 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
   const passed = total('I') + total('II') + total('III') + total('IV');
   const centreGpa = centreData?.centre_gpa ?? totalGpa;
   const overallGrade = centreData?.grade || (centreGpa !== '—'
-    ? Number(centreGpa) <= 2.0 ? 'A (Excellent)'
-    : Number(centreGpa) <= 3.0 ? 'B (Very Good)'
-    : Number(centreGpa) <= 3.5 ? 'C (Good)'
-    : Number(centreGpa) <= 4.0 ? 'D (Satisfactory)' : 'GRADE F (FAIL)'
+    ? Number(centreGpa) <= 2.0 ? 'GRADE A (EXCELLENT)'
+    : Number(centreGpa) <= 3.0 ? 'GRADE B (VERY GOOD)'
+    : Number(centreGpa) <= 3.5 ? 'GRADE C (GOOD)'
+    : Number(centreGpa) <= 4.0 ? 'GRADE D (SATISFACTORY)' : 'GRADE F (FAIL)'
     : '—');
 
   const subjectMeta = {
