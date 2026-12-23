@@ -14,26 +14,19 @@ function ViewResults() {
   const [results, setResults] = useState([]);
   const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [pageOffset, setPageOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const PAGE_SIZE = 50;
+  const PAGE_SIZE = 1000;
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
 
   useEffect(() => {
-    setPageOffset(0);
     setResults([]);
     setCentreData(null);
-    setHasMore(false);
-    setLoadingMore(false);
   }, [examInfo, searchType, searchQuery, examNumber]);
 
   useEffect(() => {
     if (!examInfo) { navigate('/matokeo'); return; }
     let alive = true;
     const fetchResults = async () => {
-      if (pageOffset === 0) setLoading(true);
-      else setLoadingMore(true);
+      setLoading(true);
       let query;
       const allYears = examInfo.startsWith('zote-');
       const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
@@ -79,23 +72,26 @@ function ViewResults() {
           query = query.or(`student_number.eq."${term}",student_name.ilike."%${term}%"`);
         }
       }
-      const { data, error } = await query.range(pageOffset, pageOffset + PAGE_SIZE);
+      let allRows = [];
+      let offset = 0;
+      let fetchError = null;
+      while (true) {
+        const { data, error } = await query.range(offset, offset + PAGE_SIZE - 1);
+        if (error) { fetchError = error; break; }
+        const batch = data || [];
+        allRows = allRows.concat(batch);
+        if (batch.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
       if (alive) {
-        if (error) {
-          if (pageOffset === 0) setResults([]);
-          setHasMore(false);
-        } else {
-          const pageRows = (data || []).slice(0, PAGE_SIZE);
-          setResults(current => pageOffset === 0 ? pageRows : [...current, ...pageRows]);
-          setHasMore((data || []).length > PAGE_SIZE);
-        }
+        if (fetchError) setResults([]);
+        else setResults(allRows);
         setLoading(false);
-        setLoadingMore(false);
       }
     };
     fetchResults();
     return () => { alive = false; };
-  }, [examInfo, searchType, searchQuery, examNumber, navigate, pageOffset]);
+  }, [examInfo, searchType, searchQuery, examNumber, navigate]);
 
   const isNecta = examInfo && (examInfo.includes('csee') || examInfo.includes('ftna') || examInfo.startsWith('zote-'));
   const year = examInfo && !examInfo.startsWith('zote-') ? examInfo.substring(0, 4) : 'Zote';
@@ -111,9 +107,7 @@ function ViewResults() {
       <h2>{isNecta ? tr("Matokeo ya NECTA", "NECTA Results") : `Matokeo ya Shule — ${isCustom ? customLabel : (labels[mode] || '')}`}</h2>
       <p>{tr("Mwaka:", "Year:")} {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
-    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} summaryReady={!loading && !loadingMore && !hasMore} />
-    {searchType === 'list' && results.length > 0 && (hasMore || loadingMore) && <p className="results-page-note">{tr("Takwimu za muhtasari zitaonekana baada ya orodha yote kupakiwa.", "Summary statistics will appear after the full list has loaded.")}</p>}
-    {hasMore && <button type="button" className="search-btn" onClick={() => setPageOffset(current => current + PAGE_SIZE)} disabled={loadingMore} style={{ margin: '18px auto', display: 'block' }}>{loadingMore ? tr("Inapakia...", "Loading...") : tr("Pakia wanafunzi wengine", "Load more students")}</button>}
+    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} summaryReady={!loading} />
   </div>;
 }
 export default ViewResults;
