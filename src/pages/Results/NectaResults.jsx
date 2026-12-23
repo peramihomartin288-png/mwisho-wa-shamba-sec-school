@@ -24,7 +24,9 @@ function NectaResults() {
       const { data, error } = await supabase
         .from('results_necta')
         .select('year')
-        .ilike('exam_type', examType);
+        .ilike('exam_type', examType)
+        .order('year', { ascending: false })
+        .limit(1000);
 
       if (error) {
         console.log("Kosa:", error.message);
