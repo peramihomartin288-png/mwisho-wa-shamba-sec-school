@@ -14,6 +14,7 @@ function ViewResults() {
   const [results, setResults] = useState([]);
   const [centreData, setCentreData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const PAGE_SIZE = 1000;
   const { searchType, searchQuery, examNumber } = location.state || { searchType: 'list' };
 
@@ -27,7 +28,9 @@ function ViewResults() {
     let alive = true;
     const fetchResults = async () => {
       setLoading(true);
+      setLoadError('');
       let query;
+      try {
       const allYears = examInfo.startsWith('zote-');
       const necta = examInfo.includes('csee') || examInfo.includes('ftna') || allYears;
       let mode = '';
@@ -83,10 +86,16 @@ function ViewResults() {
         if (batch.length < PAGE_SIZE) break;
         offset += PAGE_SIZE;
       }
-      if (alive) {
-        if (fetchError) setResults([]);
-        else setResults(allRows);
-        setLoading(false);
+      if (fetchError) throw fetchError;
+      if (alive) setResults(allRows);
+      } catch (error) {
+        console.error('ViewResults load error:', error);
+        if (alive) {
+          setResults([]);
+          setLoadError(error?.message || 'Imeshindikana kupakia matokeo. Tafadhali jaribu tena.');
+        }
+      } finally {
+        if (alive) setLoading(false);
       }
     };
     fetchResults();
@@ -107,7 +116,8 @@ function ViewResults() {
       <h2>{isNecta ? tr("Matokeo ya NECTA", "NECTA Results") : `Matokeo ya Shule — ${isCustom ? customLabel : (labels[mode] || '')}`}</h2>
       <p>{tr("Mwaka:", "Year:")} {year} {(searchQuery || examNumber) ? `| Utafutaji: ${searchQuery || examNumber}` : ''}</p>
     </div>
-    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} summaryReady={!loading} />
+    {loadError && <div className="error-msg" role="alert">{tr('Imeshindikana kufungua matokeo:', 'Unable to load results:')} {loadError}</div>}
+    <ResultsTable results={results} loading={loading} category={isNecta ? 'NECTA' : 'SHULE'} searchType={searchType} centreData={centreData} resultMode={mode} summaryReady={!loading && !loadError} />
   </div>;
 }
 export default ViewResults;
